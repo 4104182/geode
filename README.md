@@ -135,7 +135,7 @@ server:
 - A GitHub release may carry a `target.json` asset naming the oldest BDS it runs on (`{"minecraft": "1.26.34"}`), as Amethyst's releases do. Geode passes over releases for a newer BDS than the server runs, and refuses to install a pinned one. The same file at the root of the release zip is checked on install.
 - `load_check` adds the extension's own log lines to the check: a line that must appear (`expect`) and lines that mean it failed (`errors`).
 - `GET /extensions` lists the managed extensions with their state and load problems, and the plugins and packs installed by hand, which Geode never changes. Removing an entry from the list leaves what it installed in place.
-- Set `GITHUB_TOKEN` for a higher GitHub API rate limit if you use many GitHub sources.
+- Set `GITHUB_TOKEN` to install addons from private repositories, or for a higher GitHub API rate limit if you use many GitHub sources. A fine-grained token with read-only **Contents** access to the private repositories is enough. Plugins can't come from a private repository.
 
 ### Custom Map Rendering
 

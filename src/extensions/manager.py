@@ -195,7 +195,7 @@ class ExtensionManager:
         with tempfile.TemporaryDirectory() as temp:
             archive = Path(temp) / release.filename
             logger.info(f'{Colors.BOLD}{Colors.BLUE}Downloading addon {extension.name} {version}...{Colors.END}')
-            await sources.download(release.url, archive)
+            await sources.download(release.api_url or release.url, archive)
             world.world_dir.mkdir(parents=True, exist_ok=True)
             await asyncio.to_thread(world.install, extension.name, version, archive, self.runtime.version())
         logger.info(f'Installed addon {extension.name} {version} into {world.level}')

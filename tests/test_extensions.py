@@ -64,6 +64,11 @@ AMETHYST = {'name': 'amethyst', 'kind': 'addon', 'source': {'github': 'o/amethys
 LATEST = {'endweave': '0.7.1', 'spark': '0.6.3', 'amethyst': '2.20.1'}
 
 
+@pytest.fixture(autouse=True)
+def no_github_token(monkeypatch):
+    monkeypatch.delenv('GITHUB_TOKEN', raising=False)
+
+
 @pytest.fixture
 def server(tmp_path):
     server = tmp_path / 'server'
@@ -237,6 +242,63 @@ def test_github_release_by_version_tries_v_prefix_then_bare():
         found = run(sources.release(GithubSource(github='o/amethyst', asset='amethyst-v*.zip'), '2.20.1'))
     assert found.url == 'u'
     assert [c.args[0].rsplit('/', 1)[1] for c in get.await_args_list] == ['v2.20.1', '2.20.1']
+
+
+@pytest.fixture
+def private_repo(monkeypatch):
+    """GitHub with one private repository, o/deco: 404 without the token, and asset files on another host."""
+    api = 'https://api.github.com/repos/o/deco/releases'
+    page = 'https://github.com/o/deco/releases/download/v1.0.0'
+    names = {'1': 'deco-v1.0.0.mcaddon', '2': 'target.json'}
+    files = {'1': b'addon', '2': b'{"minecraft": "1.26.70"}'}
+    listing = [{'tag_name': 'v1.0.0', 'draft': False, 'prerelease': False, 'assets': [
+        {'name': name, 'url': f'{api}/assets/{i}', 'browser_download_url': f'{page}/{name}'} for i, name in names.items()]}]
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        asset = request.url.path.rsplit('/', 1)[1]
+        if request.url.host == 'files.example':
+            return httpx.Response(200, content=files[asset])
+        if request.url.host != 'api.github.com' or request.headers.get('Authorization') != 'Bearer secret':
+            return httpx.Response(404)
+        if '/assets/' not in request.url.path:
+            return httpx.Response(200, json=listing)
+        if request.headers['Accept'] != 'application/octet-stream':
+            return httpx.Response(200, json={'name': names[asset]})
+        return httpx.Response(302, headers={'Location': f'https://files.example/{asset}'})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(sources.httpx, 'AsyncClient', lambda **kw: client(transport=httpx.MockTransport(handle), **kw))
+    monkeypatch.setattr(sources, '_cache', {})
+    return requests
+
+
+def test_private_repository_with_a_token(private_repo, monkeypatch, tmp_path):
+    from src.models.settings import GithubSource
+    monkeypatch.setenv('GITHUB_TOKEN', 'secret')
+    found = run(sources.latest(GithubSource(github='o/deco', asset='deco-v*.mcaddon'), '1.26.80'))
+    assert (found.version, found.target) == ('1.0.0', '1.26.70')
+
+    run(sources.download(found.api_url, tmp_path / 'addon'))
+    assert (tmp_path / 'addon').read_bytes() == b'addon'
+    # The token never leaves GitHub's API
+    assert {r.url.host for r in private_repo if 'Authorization' in r.headers} == {'api.github.com'}
+    assert any(r.url.host == 'files.example' for r in private_repo)
+
+
+def test_private_repository_without_a_token(private_repo):
+    from src.models.settings import GithubSource
+    with pytest.raises(httpx.HTTPStatusError, match='404'):
+        run(sources.latest(GithubSource(github='o/deco', asset='deco-v*.mcaddon')))
+
+
+def test_addons_download_through_the_api_when_they_can(server, fake_sources):
+    m, runtime = manager(server, AMETHYST)
+    found = Release(version='2.20.1', url='u', api_url='https://api/amethyst-v2.20.1.zip', filename='amethyst-v2.20.1.zip')
+    with mock.patch.object(sources, 'release', mock.AsyncMock(return_value=found)):
+        run(m.install_versions({'amethyst': '2.20.1'}))
+    assert sources.download.call_args.args[0] == 'https://api/amethyst-v2.20.1.zip'
 
 
 def amethyst_release(tag, target=None):

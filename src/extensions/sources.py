@@ -25,6 +25,7 @@ class Release:
     version: str
     requirement: str | None = None  # PyPI: what uv installs
     url: str | None = None  # GitHub: the asset's download URL
+    api_url: str | None = None  # GitHub, with GITHUB_TOKEN: the asset in the API, which also serves private repositories
     filename: str | None = None
     target: str | None = None  # GitHub: the BDS version from the release's target.json, if it has one
 
@@ -47,17 +48,24 @@ def tag_version(tag: str) -> str:
 _cache: dict[str, tuple[float, object]] = {}
 
 
+def _headers(url: str) -> dict[str, str]:
+    """GITHUB_TOKEN only goes to GitHub's API. httpx drops it when an asset redirects to GitHub's file storage."""
+    if not url.startswith(f'{GITHUB_API}/'):
+        return {}
+    # The API describes an asset in JSON unless it is asked for the file itself
+    headers = {'Accept': 'application/octet-stream' if '/releases/assets/' in url else 'application/vnd.github+json'}
+    if token := os.environ.get('GITHUB_TOKEN'):
+        headers['Authorization'] = f'Bearer {token}'
+    return headers
+
+
 async def _get_json(url: str):
     cached = _cache.get(url)
     if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
         return cached[1]
 
-    headers = {'Accept': 'application/vnd.github+json'} if url.startswith(GITHUB_API) else {}
-    if url.startswith(GITHUB_API) and os.environ.get('GITHUB_TOKEN'):
-        headers['Authorization'] = f'Bearer {os.environ["GITHUB_TOKEN"]}'
-
     async with httpx.AsyncClient(follow_redirects=True) as client:
-        response = await client.get(url, headers=headers, timeout=30)
+        response = await client.get(url, headers=_headers(url), timeout=30)
         response.raise_for_status()
         data = response.json()
 
@@ -69,6 +77,11 @@ def _asset(release: dict, pattern: str) -> dict | None:
     return next((a for a in release.get('assets', []) if fnmatch.fnmatch(a['name'], pattern)), None)
 
 
+def _api_url(asset: dict) -> str | None:
+    """Only with a token: without one the API allows 60 calls an hour, and the plain download URL has no such limit."""
+    return asset['url'] if os.environ.get('GITHUB_TOKEN') else None
+
+
 async def _github_release(release: dict, source: GithubSource) -> Release:
     asset = _asset(release, source.asset)
     if asset is None:
@@ -77,10 +90,10 @@ async def _github_release(release: dict, source: GithubSource) -> Release:
     target = None
     target_asset = next((a for a in release.get('assets', []) if a['name'] == TARGET_ASSET), None)
     if target_asset:
-        target = (await _get_json(target_asset['browser_download_url'])).get('minecraft')
+        target = (await _get_json(_api_url(target_asset) or target_asset['browser_download_url'])).get('minecraft')
 
-    return Release(version=tag_version(release['tag_name']), url=asset['browser_download_url'], filename=asset['name'],
-                   target=target)
+    return Release(version=tag_version(release['tag_name']), url=asset['browser_download_url'], api_url=_api_url(asset),
+                   filename=asset['name'], target=target)
 
 
 def runs_on(release: Release, minecraft: str | None) -> bool:
@@ -132,7 +145,7 @@ async def release(source: PypiSource | GithubSource, version: str) -> Release:
 
 async def download(url: str, destination) -> None:
     async with httpx.AsyncClient(follow_redirects=True) as client:
-        async with client.stream('GET', url, timeout=120) as response:
+        async with client.stream('GET', url, headers=_headers(url), timeout=120) as response:
             response.raise_for_status()
             with open(destination, 'wb') as file:
                 async for chunk in response.aiter_bytes(64 * 1024):
