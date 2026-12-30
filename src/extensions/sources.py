@@ -45,6 +45,16 @@ def tag_version(tag: str) -> str:
     return tag[1:] if tag[:1] in ('v', 'V') and tag[1:2].isdigit() else tag
 
 
+def newest_first(releases: list[dict]) -> list[dict]:
+    """By version: GitHub doesn't always list the newest first. Tags that aren't versions go last, in GitHub's order."""
+    def key(release: dict):
+        try:
+            return True, Version(tag_version(release['tag_name']))
+        except InvalidVersion:
+            return False, Version('0')
+    return sorted(releases, key=key, reverse=True)
+
+
 _cache: dict[str, tuple[float, object]] = {}
 
 
@@ -113,7 +123,7 @@ async def latest(source: PypiSource | GithubSource, minecraft: str | None = None
 
     releases = await _get_json(f'{GITHUB_API}/repos/{source.github}/releases?per_page=30')
     skipped = []
-    for release in releases:
+    for release in newest_first(releases):
         if release['draft'] or release['prerelease'] or not _asset(release, source.asset):
             continue
         found = await _github_release(release, source)

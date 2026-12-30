@@ -233,6 +233,16 @@ def test_github_latest_skips_drafts_prereleases_and_missing_assets():
     assert (found.version, found.url, found.filename) == ('2.20.1', 'u1', 'amethyst-v2.20.1.zip')
 
 
+def test_github_latest_goes_by_version_not_by_the_order_listed():
+    from src.models.settings import GithubSource
+    releases = [amethyst_release(tag) for tag in ('1.2.1', '2.0.0', '1.10.0', '1.9.0')]
+    with mock.patch.object(sources, '_get_json', mock.AsyncMock(return_value=releases)):
+        assert run(sources.latest(GithubSource(github='o/amethyst', asset='amethyst-v*.zip'))).version == '2.0.0'
+
+    tags = ['nightly', '1.9.0', 'old', '1.10.0']
+    assert [r['tag_name'] for r in sources.newest_first([{'tag_name': t} for t in tags])] == ['1.10.0', '1.9.0', 'nightly', 'old']
+
+
 def test_github_release_by_version_tries_v_prefix_then_bare():
     from src.models.settings import GithubSource
     not_found = httpx.HTTPStatusError('404', request=httpx.Request('GET', 'u'), response=httpx.Response(404))
