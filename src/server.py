@@ -65,6 +65,7 @@ class BedrockServer:
         :param command: The command to send
         :param sleep: (Optional) The number of seconds to sleep after the command is sent
         """
+        command = ' '.join(command.splitlines())
         logger.debug(f'{Colors.GREY}Running Command {Colors.BLUE}{command}{Colors.END}')
         self.__process.stdin.write(f'{command}\n'.encode())
         await self.__process.stdin.drain()
