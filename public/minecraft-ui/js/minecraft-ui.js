@@ -54,7 +54,9 @@ const elements = {
 // State
 let serverStatus = 'unknown';
 let logEventSource = null;
+let logReconnectTimer = null;
 let updateInterval = null;
+let backupInterval = null;
 
 // Initialize the application
 function init() {
@@ -83,9 +85,34 @@ function init() {
     }, REFRESH_INTERVAL);
     
     // Setup less frequent updates for backups
-    setInterval(() => {
+    backupInterval = setInterval(() => {
         fetchBackups();
     }, BACKUP_REFRESH_INTERVAL);
+
+    window.addEventListener('beforeunload', cleanupResources);
+}
+
+function cleanupResources() {
+    if (logReconnectTimer) {
+        clearTimeout(logReconnectTimer);
+        logReconnectTimer = null;
+    }
+    if (logEventSource) {
+        logEventSource.close();
+        logEventSource = null;
+    }
+    if (updateInterval) {
+        clearInterval(updateInterval);
+        updateInterval = null;
+    }
+    if (backupInterval) {
+        clearInterval(backupInterval);
+        backupInterval = null;
+    }
+    if (window.uptimeInterval) {
+        clearInterval(window.uptimeInterval);
+        window.uptimeInterval = null;
+    }
 }
 
 // Setup event listeners for UI interactions
@@ -295,23 +322,36 @@ async function restoreBackup(fullPath) {
 
 // Set up event source for log streaming
 function setupLogStream() {
+    if (logReconnectTimer) {
+        clearTimeout(logReconnectTimer);
+        logReconnectTimer = null;
+    }
+
     // Close any existing connection
     if (logEventSource) {
         logEventSource.close();
+        logEventSource = null;
     }
-    
+
     // Create a new event source connection
-    logEventSource = new EventSource(`${API_BASE_URL}controls/logs`);
-    
+    const source = new EventSource(`${API_BASE_URL}controls/logs`);
+    logEventSource = source;
+
     // Listen for log events
-    logEventSource.onmessage = (event) => {
+    source.onmessage = (event) => {
         appendLogLine(event.data);
     };
-    
-    logEventSource.onerror = () => {
-        // If the connection is closed, try to reconnect after a delay
-        logEventSource.close();
-        setTimeout(setupLogStream, 5000);
+
+    source.onerror = () => {
+        if (logEventSource !== source) return;
+        source.close();
+        logEventSource = null;
+        if (!logReconnectTimer) {
+            logReconnectTimer = setTimeout(() => {
+                logReconnectTimer = null;
+                setupLogStream();
+            }, 5000);
+        }
     };
 }
 
@@ -319,8 +359,12 @@ function setupLogStream() {
 
 // Update server information in the UI
 function updateServerInfo(data) {
+    if (!data || typeof data !== 'object') {
+        console.error('Invalid server info payload:', data);
+        return;
+    }
     // Update server status
-    serverStatus = data.status;
+    serverStatus = typeof data.status === 'string' ? data.status : 'unknown';
     elements.statusText.textContent = capitalizeFirstLetter(serverStatus);
     
 // Update status indicator

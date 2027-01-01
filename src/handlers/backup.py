@@ -9,6 +9,7 @@ from sanic.log import logger, Colors
 
 from src.handlers.config import ConfigHandler
 from src.cloud_services.base import get_cloud_service
+from src.utils.safety import resolve_within
 
 class BackupHandler:
     def __init__(self, file_list: tuple, level_name: str):
@@ -47,16 +48,19 @@ class BackupHandler:
         :return: The path to the copied level directory
         """
         for file_name, file_length in self.file_list:
-            file_path = self.world_path / Path(file_name)
+            file_path = resolve_within(self.world_path, file_name)
 
-            target = dst / file_path.relative_to(self.server_path)
+            target = dst / file_path.relative_to(self.server_path.resolve())
             target.parent.mkdir(parents=True, exist_ok=True)
 
-            if file_path.exists():
+            if file_path.is_file():
+                length = int(file_length)
+                if length < 0:
+                    raise ValueError(f'Negative file length for {file_name}: {length}')
                 shutil.copyfile(file_path, target)
 
                 with open(target, 'a') as f:
-                    f.truncate(int(file_length))
+                    f.truncate(length)
 
         return dst / 'worlds' / self.level_name
 
@@ -157,34 +161,45 @@ class BackupHandler:
 
     @staticmethod
     async def __run_unmined(world_path: Path):
-        base_cmd = f"../unmined/unmined-cli web render --world='{world_path}'"
+        base_args = ['../unmined/unmined-cli', 'web', 'render', f'--world={world_path}']
 
         # Make dynamic area based on nexuscore border sizes
-        common_params = ' '.join([
-            "--imageformat=png",
-            "--zoomin=2",
-            "--area='b((2111, 2111), (-2112, -2112))'",
-            "--log-level=error",
-            "--shadows=3d",
-            "--chunkprocessors=1"
-        ])
+        common_params = [
+            '--imageformat=png',
+            '--zoomin=2',
+            '--area=b((2111, 2111), (-2112, -2112))',
+            '--log-level=error',
+            '--shadows=3d',
+            '--chunkprocessors=1',
+        ]
 
         # Make dynamic parameterization, based on user configurations
         # allow people to pass in their own blockstyles.txt via docker, for custom block palletes
         render_tasks = {
-            'overworld': f"{base_cmd} --output='../unmined/overworld' --dimension=overworld --mapsettings='./map/Everthorn.json' {common_params}",
-            'nether': f"{base_cmd} --output='../unmined/nether' --dimension=nether --mapsettings='./map/Nether.json' {common_params}",
-            'subway': f"{base_cmd} --output='../unmined/subway' --dimension=overworld --mapsettings='./map/Subway.json' {common_params}",
-            'the_end': f"{base_cmd} --output='../unmined/the_end' --dimension=end --mapsettings='./map/End.json' {common_params}"
+            'overworld': [*base_args, '--output=../unmined/overworld', '--dimension=overworld', '--mapsettings=./map/Everthorn.json', *common_params],
+            'nether': [*base_args, '--output=../unmined/nether', '--dimension=nether', '--mapsettings=./map/Nether.json', *common_params],
+            'subway': [*base_args, '--output=../unmined/subway', '--dimension=overworld', '--mapsettings=./map/Subway.json', *common_params],
+            'the_end': [*base_args, '--output=../unmined/the_end', '--dimension=end', '--mapsettings=./map/End.json', *common_params],
         }
 
         try:
-            processes = [await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT) for cmd in render_tasks.values()]
+            processes = [
+                await asyncio.create_subprocess_exec(
+                    *args,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.STDOUT,
+                )
+                for args in render_tasks.values()
+            ]
 
             logger.info(f'Starting {len(render_tasks)} Map Renders...')
             start_time = datetime.now()
 
-            results = await asyncio.gather(*[p.wait() for p in processes], return_exceptions=True)
+            async def _drain(proc: asyncio.subprocess.Process) -> int:
+                await proc.communicate()
+                return proc.returncode
+
+            results = await asyncio.gather(*[_drain(p) for p in processes], return_exceptions=True)
 
             successful = [list(render_tasks.keys())[i] for i, result in enumerate(results) if result == 0]
 

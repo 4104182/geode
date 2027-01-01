@@ -1,5 +1,6 @@
 import asyncio.subprocess
 import asyncio
+import json
 import os
 import platform
 import signal
@@ -65,6 +66,10 @@ class BedrockServer:
         :param command: The command to send
         :param sleep: (Optional) The number of seconds to sleep after the command is sent
         """
+        if '\n' in command or '\r' in command:
+            raise ValueError('Command must not contain newline characters')
+        if self.__process is None or self.__process.returncode is not None or self.__process.stdin is None:
+            raise InternalServerError('Cannot send command because the server is not running')
         logger.debug(f'{Colors.GREY}Running Command {Colors.BLUE}{command}{Colors.END}')
         self.__process.stdin.write(f'{command}\n'.encode())
         await self.__process.stdin.drain()
@@ -297,13 +302,14 @@ class BedrockServer:
     @events.on('broadcast.message')
     async def on_broadcast_message(self, content: str):
         processed_message = demoji.replace_with_desc(content)
-        processed_message = processed_message.translate(str.maketrans({'’': "\'",
-                                                                       '“': '\"',
-                                                                       '”': '\"',
-                                                                       '‘': "\'"}))
+        processed_message = processed_message.translate(str.maketrans({'’': "'",
+                                                                       '“': '"',
+                                                                       '”': '"',
+                                                                       '‘': "'"}))
 
         header = " "
-        await self.send_command(f'tellraw @a {{"rawtext": [{{"text": "{header}{processed_message}"}}]}}')
+        payload = json.dumps({"rawtext": [{"text": f"{header}{processed_message}"}]}, ensure_ascii=False, allow_nan=False)
+        await self.send_command(f'tellraw @a {payload}')
 
         if await self.online_players():
             await RelayHandler.relay_message(await self.api.get(), content)
@@ -316,9 +322,10 @@ class BedrockServer:
     @events.on('broadcast.discord')
     async def on_broadcast_discord(self, sender: str, content: str):
         processed_message = demoji.replace_with_desc(content)
-        processed_message = processed_message.translate(str.maketrans({'’': "\'",
-                                                                       '“': '\"',
-                                                                       '”': '\"',
-                                                                       '‘': "\'"}))
+        processed_message = processed_message.translate(str.maketrans({'’': "'",
+                                                                       '“': '"',
+                                                                       '”': '"',
+                                                                       '‘': "'"}))
 
-        await self.send_command(f'tellraw @a {{"rawtext": [{{"text": " §7{sender}:§r {processed_message}"}}]}}')
+        payload = json.dumps({"rawtext": [{"text": f" §7{sender}:§r {processed_message}"}]}, ensure_ascii=False, allow_nan=False)
+        await self.send_command(f'tellraw @a {payload}')

@@ -1,5 +1,5 @@
 import math
-import os
+from pathlib import Path
 
 import sanic
 from sanic import Blueprint, Request
@@ -7,6 +7,7 @@ from sanic_ext import openapi
 from sanic_ext.extensions.openapi.definitions import Response
 
 from src.geode import Geode
+from src.utils.safety import resolve_within
 
 maps_blueprint = Blueprint('maps', '/maps')
 
@@ -48,8 +49,16 @@ async def get_map(request: Request, layer: str, zoomlevel: int, x: int, z: int):
 
     zoomlevel -= 6
 
-    if os.path.exists(f'../unmined/{layer}/tiles/zoom.{zoomlevel}/{regionx}/{regionz}/tile.{x}.{z}.png'):
-        return await sanic.file(f'../unmined/{layer}/tiles/zoom.{zoomlevel}/{regionx}/{regionz}/tile.{x}.{z}.png', mime_type='image/png')
+    try:
+        tile_path = resolve_within(
+            Path('../unmined'),
+            f'{layer}/tiles/zoom.{zoomlevel}/{regionx}/{regionz}/tile.{x}.{z}.png',
+        )
+    except ValueError:
+        return sanic.empty(404)
+
+    if tile_path.is_file():
+        return await sanic.file(str(tile_path), mime_type='image/png')
 
     return sanic.empty(404)
 

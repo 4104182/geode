@@ -1,0 +1,33 @@
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import stat
+import zipfile
+
+
+def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
+    """Resolve `relative_path` under `base_dir` and reject absolute paths or traversal outside it."""
+    raw = str(relative_path)
+    if not raw or "\x00" in raw:
+        raise ValueError("Invalid path")
+    if PurePosixPath(raw).is_absolute() or PureWindowsPath(raw).is_absolute() or PureWindowsPath(raw).drive:
+        raise ValueError(f"Absolute path is not allowed: {raw}")
+
+    base_resolved = base_dir.resolve()
+    candidate = (base_resolved / raw).resolve()
+    if not candidate.is_relative_to(base_resolved):
+        raise ValueError(f"Path escapes base directory: {raw}")
+    return candidate
+
+
+def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
+    """Extract a ZipFile into `dest_dir` while rejecting Zip Slip paths and symlink entries."""
+    dest_resolved = dest_dir.resolve()
+    dest_resolved.mkdir(parents=True, exist_ok=True)
+
+    for info in zip_file.infolist():
+        mode = info.external_attr >> 16
+        if stat.S_ISLNK(mode):
+            raise ValueError(f"Symlink entry is not allowed in archive: {info.filename}")
+        target = resolve_within(dest_resolved, info.filename)
+        if target == dest_resolved:
+            continue
+        zip_file.extract(info, path=dest_resolved)

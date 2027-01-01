@@ -114,8 +114,13 @@ class Geode:
             raise Exception(f'Server cannot launch a {save_type}. Current state: {self.server.status}. Expected: started')
 
         # Set the status first: the backup parsers only run while it is backup or map_update
+        previous_status = self.server.status
         self.server.status = save_type
-        await self.server.send_command('save hold')
+        try:
+            await self.server.send_command('save hold')
+        except Exception:
+            self.server.status = previous_status
+            raise
 
     async def restore_backup(self, backup_path: str):
         logger.info(f'Restoring backup {Colors.YELLOW}{backup_path}{Colors.END}')

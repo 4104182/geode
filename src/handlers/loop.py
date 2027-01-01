@@ -54,8 +54,9 @@ class LoopHandler:
                     loop_i += 1
                     await asyncio.sleep(interval)
 
-                except asyncio.CancelledError as e:
-                    logger.exception(f"[Loops] {bold_name} has been canceled", exc_info=e)
+                except asyncio.CancelledError:
+                    logger.info(f"[Loops] {bold_name} has been canceled")
+                    raise
 
                 except Exception as e:
                     if e.args:
@@ -65,8 +66,10 @@ class LoopHandler:
                     await asyncio.sleep(30)
 
             logger.info(f"[Loops] Finished Running {bold_name}. Maximum Repetitions: {repetitions}, Current Repetitions: {loop_i}")
-            self.__loops[name].task.cancel()
-            del self.__loops[name]
+            current = asyncio.current_task()
+            entry = self.__loops.get(name)
+            if entry is not None and entry.task is current:
+                del self.__loops[name]
 
         self.__loops[name] = Loop(name, task_function)
 

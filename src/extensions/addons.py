@@ -16,6 +16,8 @@ import re
 import shutil
 import tempfile
 import zipfile
+
+from src.utils.safety import safe_extract_zip
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -93,7 +95,7 @@ def find_packs(root: Path) -> list[Pack]:
     for nested in list(root.rglob('*.mcpack')):
         target = nested.with_suffix('')
         with zipfile.ZipFile(nested) as archive:
-            archive.extractall(target)
+            safe_extract_zip(archive, target)
 
     packs = []
     for manifest in sorted(root.rglob('manifest.json')):
@@ -169,7 +171,7 @@ class AddonWorld:
         with tempfile.TemporaryDirectory(dir=self.world_dir.parent) as temp:
             extracted = Path(temp) / 'release'
             with zipfile.ZipFile(archive) as zip_file:
-                zip_file.extractall(extracted)
+                safe_extract_zip(zip_file, extracted)
 
             packs = find_packs(extracted)
             if not packs:
