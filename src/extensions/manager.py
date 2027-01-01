@@ -1,5 +1,9 @@
 import asyncio
 import json
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 import re
 import tempfile
 from pathlib import Path
@@ -70,7 +74,7 @@ class ExtensionManager:
 
     def _state(self) -> dict:
         try:
-            return json.loads(self.state_file.read_text())
+            return json.loads(self.state_file.read_text(), parse_constant=_reject_json_constant)
         except (OSError, ValueError):
             return {}
 

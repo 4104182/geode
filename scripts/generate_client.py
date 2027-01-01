@@ -9,5 +9,5 @@ def main():
         "--meta", "uv",
         "--overwrite",
         "--config", "openapi_config.yaml"
-    ], check=False)
+    ], check=False, timeout=120)
     sys.exit(result.returncode)
