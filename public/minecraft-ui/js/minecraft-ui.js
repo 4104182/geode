@@ -126,8 +126,10 @@ async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
     let lastError = null;
     
     for (let attempt = 0; attempt < maxRetries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
         try {
-            const response = await fetch(url);
+            const response = await fetch(url, { signal: controller.signal });
             if (!response.ok) throw new Error(`HTTP error ${response.status}`);
             
             const data = await response.json();
@@ -140,6 +142,8 @@ async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
                 // Wait before next retry
                 await new Promise(resolve => setTimeout(resolve, retryDelay));
             }
+        } finally {
+            clearTimeout(timer);
         }
     }
     

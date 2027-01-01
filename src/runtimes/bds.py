@@ -34,7 +34,11 @@ class BdsRuntime(ServerRuntime):
         return (self.server_dir / 'bedrock_server').exists()
 
     def version(self) -> str | None:
-        return self.version_file.read_text().strip() if self.version_file.exists() else None
+        if not self.version_file.exists() or self.version_file.is_symlink():
+            return None
+        with self.version_file.open(encoding='utf-8') as _fh:
+            raw = _fh.read(257)
+        return raw.strip() if len(raw) <= 256 else None
 
     def command(self) -> list[str]:
         return ['./bedrock_server']

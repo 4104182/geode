@@ -51,7 +51,12 @@ def level_name(server_dir: Path) -> str:
 
 
 def read_json(path: Path):
-    text = path.read_text(encoding='utf-8-sig')
+    if path.is_symlink():
+        raise ValueError(f'Refusing symlink manifest: {path}')
+    with path.open(encoding='utf-8-sig') as _fh:
+        text = _fh.read(16 * 1024 * 1024 + 1)
+    if len(text) > 16 * 1024 * 1024:
+        raise ValueError(f'Manifest exceeds size limit: {path}')
     try:
         return json.loads(text, parse_constant=_reject_json_constant)
     except json.JSONDecodeError:

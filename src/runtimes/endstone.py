@@ -96,7 +96,11 @@ class EndstoneRuntime(ServerRuntime):
         return env
 
     def version(self) -> str | None:
-        return self.version_file.read_text().strip() if self.version_file.exists() else None
+        if not self.version_file.exists() or self.version_file.is_symlink():
+            return None
+        with self.version_file.open(encoding='utf-8') as _fh:
+            raw = _fh.read(257)
+        return raw.strip() if len(raw) <= 256 else None
 
     def message(self, raw: str) -> str:
         return PREFIX.sub('', ANSI.sub('', raw), count=1)
@@ -210,9 +214,13 @@ class EndstoneRuntime(ServerRuntime):
         installed = self.version()
         if installed is None:
             bds_version_file = self.server_dir / 'version.geode'
-            if not bds_version_file.exists():
+            if not bds_version_file.exists() or bds_version_file.is_symlink():
                 return
-            installed = bds_version_file.read_text().strip()
+            with bds_version_file.open(encoding='utf-8') as _fh:
+                raw_ver = _fh.read(257)
+            if len(raw_ver) > 256:
+                return
+            installed = raw_ver.strip()
             if minecraft_key(installed) == minecraft_key(supported):
                 self.version_file.write_text(supported)  # The same BDS: skip the launcher's re-download
                 return
