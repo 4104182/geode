@@ -79,7 +79,7 @@ class ExtensionManager:
             return {}
 
     def _save_state(self, state: dict):
-        self.state_file.write_text(json.dumps(state, indent=2) + '\n')
+        self.state_file.write_text(json.dumps(state, indent=2, allow_nan=False) + '\n')
 
     def _distribution(self, extension: ExtensionSettings) -> str | None:
         if isinstance(extension.source, PypiSource):

@@ -151,7 +151,7 @@ class AddonWorld:
 
     def _write_enabled(self, pack_type: str, entries: list[dict]):
         file = self.world_dir / WORLD_FILES[pack_type]
-        file.write_text(json.dumps(entries, indent=2) + '\n')
+        file.write_text(json.dumps(entries, indent=2, allow_nan=False) + '\n')
 
     def install(self, name: str, version: str, archive: Path, bds_version: str | None = None) -> list[Pack]:
         """
@@ -183,7 +183,7 @@ class AddonWorld:
                     folder = self.pack_dir(pack_type) / (name if index == 0 else f'{name}-{index + 1}')
                     folder.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(pack.path, folder)
-                    (folder / MARKER).write_text(json.dumps({'name': name, 'version': version}) + '\n')
+                    (folder / MARKER).write_text(json.dumps({'name': name, 'version': version}, allow_nan=False) + '\n')
                     installed.append(read_pack(folder))
 
             for pack_type in PACK_TYPES:
