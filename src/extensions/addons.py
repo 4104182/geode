@@ -8,6 +8,10 @@ one were put there by hand: Geode lists them but never changes them. The markers
 backups and restores carry them with the packs.
 """
 import json
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 import re
 import shutil
 import tempfile
@@ -49,10 +53,10 @@ def level_name(server_dir: Path) -> str:
 def read_json(path: Path):
     text = path.read_text(encoding='utf-8-sig')
     try:
-        return json.loads(text)
+        return json.loads(text, parse_constant=_reject_json_constant)
     except json.JSONDecodeError:
         # Some packs ship manifests with // comments
-        return json.loads(re.sub(r'^\s*//.*$', '', text, flags=re.MULTILINE))
+        return json.loads(re.sub(r'^\s*//.*$', '', text, flags=re.MULTILINE), parse_constant=_reject_json_constant)
 
 
 def read_pack(path: Path) -> Pack | None:

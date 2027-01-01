@@ -7,6 +7,10 @@ from pathlib import Path
 import asyncio
 import json
 
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
 import httpx
 from packaging.version import Version
 from sanic.log import logger, Colors
@@ -141,7 +145,7 @@ class EndstoneRuntime(ServerRuntime):
         if not self.python.exists():
             return []
         output = await self._check(str(self.python), '-c', PLUGINS_SCRIPT)
-        return json.loads(output.splitlines()[-1])
+        return json.loads(output.splitlines()[-1], parse_constant=_reject_json_constant)
 
     async def change_plugins(self, install: list[str], uninstall: list[str]) -> None:
         uv = shutil.which('uv')
