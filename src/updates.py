@@ -49,7 +49,10 @@ def is_mount(path: Path) -> bool:
     if os.path.ismount(path):
         return True
     try:
-        mountinfo = Path('/proc/self/mountinfo').read_text()
+        with Path('/proc/self/mountinfo').open(encoding='utf-8') as _fh:
+            mountinfo = _fh.read(4 * 1024 * 1024 + 1)
+        if len(mountinfo) > 4 * 1024 * 1024:
+            return False
     except OSError:
         return False
     # Field 5 is the mount point, with spaces and other special characters octal-escaped

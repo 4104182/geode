@@ -74,7 +74,13 @@ class ExtensionManager:
 
     def _state(self) -> dict:
         try:
-            return json.loads(self.state_file.read_text(), parse_constant=_reject_json_constant)
+            if self.state_file.is_symlink():
+                return {}
+            with self.state_file.open(encoding='utf-8') as _fh:
+                raw = _fh.read(16 * 1024 * 1024 + 1)
+            if len(raw) > 16 * 1024 * 1024:
+                return {}
+            return json.loads(raw, parse_constant=_reject_json_constant)
         except (OSError, ValueError):
             return {}
 
