@@ -8,6 +8,7 @@ from sanic.log import logger
 
 from src.cloud_services.base import get_cloud_service
 from src.handlers.config import ConfigHandler
+from src.utils.safety import safe_extract_zip
 
 class RestorationHandler:
     def __init__(self, backup_name: str):
@@ -27,7 +28,7 @@ class RestorationHandler:
         self.cloud_service.download_backup(self.bucket_name, dst / 'download.zip', self.backup_name)
 
         with zipfile.ZipFile(dst / 'download.zip', 'r') as zip_ref:
-            zip_ref.extractall(dst / 'restoration')
+            safe_extract_zip(zip_ref, dst / 'restoration')
 
     def __copy_files(self, src: Path):
         for file in (src / 'restoration').iterdir():

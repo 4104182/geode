@@ -4,6 +4,8 @@ from pathlib import Path
 from sanic import Blueprint, response
 from sanic.exceptions import NotFound
 
+from src.utils.safety import resolve_within
+
 # Create two blueprints: one for the UI route and one for static files
 minecraft_ui_blueprint = Blueprint('minecraft_ui', url_prefix='/minecraft')
 static_files_blueprint = Blueprint('static_files')  # No prefix to serve files from root
@@ -22,12 +24,15 @@ async def minecraft_ui(request):
 @minecraft_ui_blueprint.route('/<path:path>')
 async def minecraft_ui_static(request, path):
     """Serve static files for the Minecraft UI."""
-    file_path = os.path.join(MINECRAFT_UI_DIR, path)
-    
-    if not os.path.exists(file_path) or not os.path.isfile(file_path):
+    try:
+        file_path = resolve_within(Path(MINECRAFT_UI_DIR), path)
+    except ValueError:
         raise NotFound(f"File {path} not found")
-    
-    return await response.file(file_path)
+
+    if not file_path.is_file():
+        raise NotFound(f"File {path} not found")
+
+    return await response.file(str(file_path))
 
 
 # Utility function to check if a font exists and download it if it doesn't
@@ -64,12 +69,15 @@ async def check_fonts(request):
 @static_files_blueprint.route('/minecraft-ui/<path:path>')
 async def serve_minecraft_ui_files(request, path):
     """Serve static files from minecraft-ui directory."""
-    file_path = os.path.join(MINECRAFT_UI_DIR, path)
-    
-    if not os.path.exists(file_path) or not os.path.isfile(file_path):
+    try:
+        file_path = resolve_within(Path(MINECRAFT_UI_DIR), path)
+    except ValueError:
         raise NotFound(f"File {path} not found")
-    
-    return await response.file(file_path)
+
+    if not file_path.is_file():
+        raise NotFound(f"File {path} not found")
+
+    return await response.file(str(file_path))
 
 
 @static_files_blueprint.route('/geode_logo.png')

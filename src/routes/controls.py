@@ -67,6 +67,11 @@ async def send_command(request, geode: Geode, body: Command):
 
     return sanic.empty(status=201)
 
+LOG_INITIAL_MAX_BYTES = 256 * 1024
+LOG_CHUNK_MAX_BYTES = 256 * 1024
+LOG_POLL_INTERVAL_SECONDS = 0.25
+
+
 @controls_blueprint.get('/logs')
 async def log_tail(request: Request, geode: Geode):
     response = await request.respond(content_type="text/event-stream")
@@ -74,33 +79,41 @@ async def log_tail(request: Request, geode: Geode):
     last_size = 0
 
     try:
-        if log_file.exists():
-            with log_file.open() as file:
-                content = file.read()
-                if content:
-                    # Send each line separately
-                    for line in content.splitlines():
-                        await response.send(f"data: {line}\n\n")
+        if log_file.is_file():
+            with log_file.open('rb') as file:
+                file.seek(0, 2)
+                file_size = file.tell()
+                start_offset = max(0, file_size - LOG_INITIAL_MAX_BYTES)
+                file.seek(start_offset)
+                raw = file.read(LOG_INITIAL_MAX_BYTES)
                 last_size = file.tell()
+            content = raw.decode('utf-8', errors='replace')
+            if content:
+                for line in content.splitlines():
+                    await response.send(f"data: {line}\n\n")
 
-        while not request.transport.is_closing() and not request.app.ctx.preemption:
-            if log_file.exists():
+        while (
+            request.transport is not None
+            and not request.transport.is_closing()
+            and not request.app.ctx.preemption
+        ):
+            if log_file.is_file():
                 current_size = log_file.stat().st_size
 
                 if current_size < last_size:
                     last_size = 0
 
                 if current_size > last_size:
-                    with log_file.open() as file:
+                    with log_file.open('rb') as file:
                         file.seek(last_size)
-                        new_content = file.read()
-                        if new_content:
-                            # Send each line separately
-                            for line in new_content.splitlines():
-                                await response.send(f"data: {line}\n\n")
-                        last_size = current_size
+                        raw = file.read(LOG_CHUNK_MAX_BYTES)
+                        last_size = file.tell()
+                    new_content = raw.decode('utf-8', errors='replace')
+                    if new_content:
+                        for line in new_content.splitlines():
+                            await response.send(f"data: {line}\n\n")
 
-            await asyncio.sleep(0)
+            await asyncio.sleep(LOG_POLL_INTERVAL_SECONDS)
 
     except Exception:
         pass
