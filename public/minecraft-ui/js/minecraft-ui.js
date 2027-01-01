@@ -189,12 +189,16 @@ async function fetchBackups() {
 
 // Send server control commands (start, stop, restart, kill)
 async function sendControlCommand(action) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
         const response = await fetch(`${API_BASE_URL}controls/${action}`, {
-            method: 'POST'
+            method: 'POST',
+            signal: controller.signal
         });
         
         if (!response.ok) throw new Error(`Failed to ${action} server`);
+        await response.text();
         
         showToast(`Server ${action} command sent successfully`, 'success');
         
@@ -203,6 +207,8 @@ async function sendControlCommand(action) {
     } catch (error) {
         showToast(`Error: ${error.message}`, 'error');
         console.error(`Error sending ${action} command:`, error);
+    } finally {
+        clearTimeout(timer);
     }
 }
 
@@ -211,33 +217,43 @@ async function sendCommand() {
     const command = elements.commandInput.value.trim();
     if (!command) return;
     
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
         const response = await fetch(`${API_BASE_URL}controls/command`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ command })
+            body: JSON.stringify({ command }),
+            signal: controller.signal
         });
         
         if (!response.ok) throw new Error('Failed to send command');
+        await response.text();
         
         showToast(`Command sent: ${command}`, 'success');
         elements.commandInput.value = ''; // Clear input field
     } catch (error) {
         showToast('Error sending command', 'error');
         console.error('Error sending command:', error);
+    } finally {
+        clearTimeout(timer);
     }
 }
 
 // Create a new backup
 async function createBackup() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
         const response = await fetch(`${API_BASE_URL}backups/`, {
-            method: 'POST'
+            method: 'POST',
+            signal: controller.signal
         });
         
         if (!response.ok) throw new Error('Failed to create backup');
+        await response.text();
         
         showToast('Backup initiated', 'success');
         
@@ -246,26 +262,34 @@ async function createBackup() {
     } catch (error) {
         showToast('Error creating backup', 'error');
         console.error('Error creating backup:', error);
+    } finally {
+        clearTimeout(timer);
     }
 }
 
 // Restore a backup
 async function restoreBackup(fullPath) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
         const response = await fetch(`${API_BASE_URL}backups/restore`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ full_path: fullPath })
+            body: JSON.stringify({ full_path: fullPath }),
+            signal: controller.signal
         });
         
         if (!response.ok) throw new Error('Failed to restore backup');
+        await response.text();
         
         showToast('Backup restoration initiated', 'success');
     } catch (error) {
         showToast('Error restoring backup', 'error');
         console.error('Error restoring backup:', error);
+    } finally {
+        clearTimeout(timer);
     }
 }
 
