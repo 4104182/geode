@@ -24,10 +24,13 @@ class RelayHandler:
 
     @classmethod
     async def relay_start(cls, client: AuthenticatedClient, version: str):
+        if not isinstance(version, str) or not version.strip():
+            raise ValueError("Server version must be a non-empty string")
+        cleaned_version = version.strip()
         await cls._relay(client,
                          RelayModelType.START,
                         "Server Start",
-                        f"The server has started. Running Minecraft Version **{version}**\n"
+                        f"The server has started. Running Minecraft Version **{cleaned_version}**\n"
                                      "-# *Powered by **Geode***")
 
     @classmethod
