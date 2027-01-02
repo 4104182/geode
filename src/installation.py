@@ -51,7 +51,7 @@ async def ensure_unmined():
         logger.debug('Unmined CLI already installed')
         return
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0)) as client:
         await install_unmined(client, UNMINED_DIR)
 
 
@@ -73,8 +73,9 @@ async def install_unmined(client: httpx.AsyncClient, unmined_dir: Path, extracti
         file.flush()
 
         root_dir = _safe_extract_archive(file.name, extraction_dir)
-
-        shutil.copytree(root_dir, unmined_dir, dirs_exist_ok=True, copy_function=copy_if_not_exists)
-        shutil.rmtree(root_dir)
+        try:
+            shutil.copytree(root_dir, unmined_dir, dirs_exist_ok=True, copy_function=copy_if_not_exists)
+        finally:
+            shutil.rmtree(root_dir, ignore_errors=True)
 
         logger.info(f'{Colors.BOLD}{Colors.CYAN}Unmined CLI Installed!{Colors.END} | {size_in_MB}')
