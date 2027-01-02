@@ -37,6 +37,8 @@ class LoopHandler:
         :param delay: (Optional) The delay in seconds before starting the loop for the first time
         :param repetitions: (Optional) How many times should the loop be repeated. Set to 0 for infinite
         """
+        if not callable(callback):
+            raise TypeError(f"callback must be callable, got {type(callback).__name__}")
         if not isinstance(name, str) or not name.strip():
             raise ValueError(f"name must be a non-empty string, got {name!r}")
         if isinstance(interval, bool) or not math.isfinite(interval) or interval <= 0:
