@@ -37,7 +37,7 @@ class Geode:
             self.looper.add_loop(Geode.update_if_empty_loop, 'Update If Empty Loop', EMPTY_CHECK_INTERVAL, 120)
 
     async def schedule_message(self, message: Message):
-        if not isinstance(message.content, str) or not message.content.strip():
+        if not isinstance(message.content, str) or not message.content.strip() or '\x00' in message.content:
             raise ValueError('message content must be a non-empty string')
         if message.type not in ('message', 'announcement'):
             raise ValueError(f'Invalid message type: {message.type!r}')
@@ -48,7 +48,7 @@ class Geode:
         self.looper.add_loop(send, f'Message {message_id}', message.interval_seconds, repetitions=message.repetitions)
 
     async def relay_discord_message(self, message: DiscordMessage):
-        if not isinstance(message.content, str) or not message.content.strip():
+        if not isinstance(message.content, str) or not message.content.strip() or '\x00' in message.content:
             raise ValueError('message content must be a non-empty string')
         if (
             not isinstance(message.sender, str)
