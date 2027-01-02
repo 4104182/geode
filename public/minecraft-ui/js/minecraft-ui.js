@@ -586,17 +586,20 @@ function updateButtonStates() {
     
     console.log('Button state update - Status:', serverStatus, 'Running:', isRunning, 'Stopped:', isStopped);
     
+    if (!elements) return;
+
     // Enable/disable buttons based on server status
-    elements.startBtn.disabled = isRunning;
-    elements.stopBtn.disabled = isStopped;
-    elements.restartBtn.disabled = isStopped;
-    elements.killBtn.disabled = isStopped;
-    elements.sendCommandBtn.disabled = isStopped;
-    elements.commandInput.disabled = isStopped;
+    if (elements.startBtn) elements.startBtn.disabled = isRunning;
+    if (elements.stopBtn) elements.stopBtn.disabled = isStopped;
+    if (elements.restartBtn) elements.restartBtn.disabled = isStopped;
+    if (elements.killBtn) elements.killBtn.disabled = isStopped;
+    if (elements.sendCommandBtn) elements.sendCommandBtn.disabled = isStopped;
+    if (elements.commandInput) elements.commandInput.disabled = isStopped;
     
     // Apply visual disabled state
     [elements.startBtn, elements.stopBtn, elements.restartBtn, elements.killBtn, elements.sendCommandBtn]
         .forEach(button => {
+            if (!button || !button.classList) return;
             if (button.disabled) {
                 button.classList.add('disabled');
             } else {
