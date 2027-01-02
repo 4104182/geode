@@ -4,6 +4,7 @@ from dataclasses import asdict
 import sanic
 from sanic import Blueprint
 from sanic.exceptions import SanicException
+from sanic.log import logger
 from sanic_ext import openapi
 from sanic_ext.extensions.openapi.definitions import Response
 
@@ -47,6 +48,10 @@ async def apply_update(request, geode: Geode):
         global _active_update_task
         if _active_update_task is done_task:
             _active_update_task = None
+        if not done_task.cancelled():
+            exc = done_task.exception()
+            if exc is not None:
+                logger.error(f"Server update task failed: {exc}", exc_info=exc)
 
     task.add_done_callback(_clear_task)
 
