@@ -241,8 +241,13 @@ async function sendControlCommand(action) {
 
 // Send a Minecraft command to the server
 async function sendCommand() {
+    if (!elements.commandInput || typeof elements.commandInput.value !== 'string') return;
     const command = elements.commandInput.value.trim();
     if (!command) return;
+    if (/[\r\n\0]/.test(command)) {
+        showToast('Command must be a single-line string without NUL characters', 'error');
+        return;
+    }
     
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
