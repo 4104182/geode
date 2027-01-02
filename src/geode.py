@@ -39,6 +39,8 @@ class Geode:
     async def schedule_message(self, message: Message):
         if not isinstance(message.content, str) or not message.content.strip():
             raise ValueError('message content must be a non-empty string')
+        if message.type not in ('message', 'announcement'):
+            raise ValueError(f'Invalid message type: {message.type!r}')
         async def send(geode: Geode):
             geode.server.emit(f'broadcast.{message.type}', message.content)
 
