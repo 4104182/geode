@@ -46,6 +46,16 @@ class Geode:
         self.looper.add_loop(send, f'Message {message_id}', message.interval_seconds, repetitions=message.repetitions)
 
     async def relay_discord_message(self, message: DiscordMessage):
+        if not isinstance(message.content, str) or not message.content.strip():
+            raise ValueError('message content must be a non-empty string')
+        if (
+            not isinstance(message.sender, str)
+            or not message.sender.strip()
+            or '\n' in message.sender
+            or '\r' in message.sender
+            or '\x00' in message.sender
+        ):
+            raise ValueError('message sender must be a non-empty single-line string')
         if self.server.running:
             self.server.emit(f'broadcast.discord', sender=message.sender, content=message.content)
 
