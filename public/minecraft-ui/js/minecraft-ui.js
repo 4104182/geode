@@ -872,7 +872,7 @@ function handleControlAction(action, actionTitle) {
 
 // Helper function to capitalize first letter
 function capitalizeFirstLetter(string) {
-    if (!string) return '';
+    if (typeof string !== 'string' || !string) return '';
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
