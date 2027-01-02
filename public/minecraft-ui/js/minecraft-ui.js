@@ -181,10 +181,10 @@ async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
 async function fetchServerInfo() {
     const result = await fetchWithRetry(`${API_BASE_URL}info/`);
     
-    if (result.success) {
+    if (result && result.success) {
         updateServerInfo(result.data);
     } else {
-        console.error('Error fetching server info:', result.error);
+        console.error('Error fetching server info:', result ? result.error : 'Unknown error');
         // Only show toast for persistent errors
         showToast('Error fetching server info', 'error');
     }
@@ -194,10 +194,10 @@ async function fetchServerInfo() {
 async function fetchTasks() {
     const result = await fetchWithRetry(`${API_BASE_URL}info/tasks`);
     
-    if (result.success) {
+    if (result && result.success) {
         updateTasksUI(result.data);
     } else {
-        console.error('Error fetching tasks:', result.error);
+        console.error('Error fetching tasks:', result ? result.error : 'Unknown error');
         // Avoid spam toasts for background fetches
     }
 }
@@ -206,10 +206,10 @@ async function fetchTasks() {
 async function fetchBackups() {
     const result = await fetchWithRetry(`${API_BASE_URL}backups/`);
     
-    if (result.success) {
+    if (result && result.success) {
         updateBackupsUI(result.data);
     } else {
-        console.error('Error fetching backups:', result.error);
+        console.error('Error fetching backups:', result ? result.error : 'Unknown error');
         // Avoid spam toasts for background fetches
     }
 }
