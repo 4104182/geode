@@ -42,7 +42,7 @@ class GithubSource(BaseModel):
     @field_validator('github')
     @classmethod
     def check_repo(cls, value: str) -> str:
-        if not re.fullmatch(r'[\w.-]+/[\w.-]+', value):
+        if not isinstance(value, str) or not re.fullmatch(r'[\w.-]+/[\w.-]+', value):
             raise ValueError(f'github must be owner/repo, not {value!r}')
         owner, repo = value.split('/', 1)
         if owner in {'.', '..'} or repo in {'.', '..'}:
