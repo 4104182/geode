@@ -11,5 +11,11 @@ class ConfigHandler(UserDict):
 
     def _load_config(self):
         config_file = self.path if self.path.exists() else self.default_path
-        with config_file.open('r') as file:
-            self.data = yaml.safe_load(file) or {}
+        with config_file.open('r', encoding='utf-8') as file:
+            loaded = yaml.safe_load(file)
+        if loaded is None:
+            self.data = {}
+        elif isinstance(loaded, dict):
+            self.data = loaded
+        else:
+            raise ValueError(f'Config file {config_file} must contain a YAML mapping, got {type(loaded).__name__}')
