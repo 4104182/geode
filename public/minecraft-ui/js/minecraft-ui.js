@@ -57,6 +57,7 @@ let logEventSource = null;
 let logReconnectTimer = null;
 let updateInterval = null;
 let backupInterval = null;
+let backupRefreshTimer = null;
 
 // Initialize the application
 function init() {
@@ -93,6 +94,10 @@ function init() {
 }
 
 function cleanupResources() {
+    if (backupRefreshTimer) {
+        clearTimeout(backupRefreshTimer);
+        backupRefreshTimer = null;
+    }
     if (logReconnectTimer) {
         clearTimeout(logReconnectTimer);
         logReconnectTimer = null;
@@ -285,7 +290,13 @@ async function createBackup() {
         showToast('Backup initiated', 'success');
         
         // Refresh backups list after a short delay
-        setTimeout(fetchBackups, 5000);
+        if (backupRefreshTimer) {
+            clearTimeout(backupRefreshTimer);
+        }
+        backupRefreshTimer = setTimeout(() => {
+            backupRefreshTimer = null;
+            fetchBackups();
+        }, 5000);
     } catch (error) {
         showToast('Error creating backup', 'error');
         console.error('Error creating backup:', error);
