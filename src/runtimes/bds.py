@@ -1,4 +1,5 @@
 import os
+import stat
 import tempfile
 import zipfile
 from pathlib import Path
@@ -9,6 +10,7 @@ from sanic.log import logger, Colors
 
 from src.models.settings import BdsSettings
 from src.runtimes.base import ServerRuntime, SERVER_DIR
+from src.utils.safety import resolve_within
 
 VERSIONS_URL = "https://raw.githubusercontent.com/Bedrock-OSS/BDS-Versions/main/versions.json"
 DATA_URL = "https://raw.githubusercontent.com/Bedrock-OSS/BDS-Versions/main/linux/{version}.json"
@@ -89,7 +91,8 @@ class BdsRuntime(ServerRuntime):
     async def install(self, version: str):
         self.server_dir.mkdir(parents=True, exist_ok=True)
 
-        async with httpx.AsyncClient() as client:
+        server_dir_resolved = self.server_dir.resolve()
+        async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=60.0)) as client:
             response = await client.get(DATA_URL.format(version=version))
             response.raise_for_status()
             server_data = response.json()
@@ -109,10 +112,16 @@ class BdsRuntime(ServerRuntime):
                     logger.info(f'{Colors.BOLD}{Colors.BLUE}Installing Bedrock Server {version}...{Colors.END}')
 
                     for item in zip_file.infolist():
-                        if item.filename in KEEP_FILES and (self.server_dir/item.filename).exists():
+                        mode = item.external_attr >> 16
+                        if stat.S_ISLNK(mode):
+                            raise ValueError(f'Symlink entry is not allowed in archive: {item.filename}')
+                        target = resolve_within(server_dir_resolved, item.filename)
+                        if target == server_dir_resolved:
+                            continue
+                        if item.filename in KEEP_FILES and target.exists():
                             logger.debug(f'Skipping {Colors.BOLD}{item.filename}{Colors.END}')
                         else:
-                            zip_file.extract(item.filename, self.server_dir)
+                            zip_file.extract(item, path=server_dir_resolved)
 
                 for i in self.server_dir.iterdir():
                     os.chmod(i, 0o755)
