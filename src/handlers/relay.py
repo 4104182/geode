@@ -60,7 +60,7 @@ class RelayHandler:
 
     @classmethod
     async def relay_message(cls, client: AuthenticatedClient, content: str):
-        if not isinstance(content, str) or not content.strip():
+        if not isinstance(content, str) or not content.strip() or "\x00" in content:
             raise ValueError("Relay message content must be a non-empty string")
         await cls._relay(client,
                          RelayModelType.OTHER,
@@ -69,7 +69,7 @@ class RelayHandler:
 
     @classmethod
     async def relay_announcement(cls, client: AuthenticatedClient, content: str):
-        if not isinstance(content, str) or not content.strip():
+        if not isinstance(content, str) or not content.strip() or "\x00" in content:
             raise ValueError("Relay announcement content must be a non-empty string")
         await cls._relay(client,
                          RelayModelType.OTHER,
