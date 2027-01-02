@@ -17,7 +17,8 @@ backups_blueprint = Blueprint('backups', '/backups')
     Response(BackupsList.doc_schema(), status=200)
 ])
 async def list_backups(request, geode: Geode):
-    bucket_name = (ConfigHandler().get('backup') or {}).get('bucket_name')
+    backup_cfg = ConfigHandler().get('backup')
+    bucket_name = backup_cfg.get('bucket_name') if isinstance(backup_cfg, dict) else None
     if not isinstance(bucket_name, str) or not bucket_name.strip():
         raise SanicException('Backup bucket_name is not configured.', status_code=503)
     backups = get_cloud_service().list_backups(bucket_name.strip())
