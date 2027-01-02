@@ -37,6 +37,8 @@ class Geode:
             self.looper.add_loop(Geode.update_if_empty_loop, 'Update If Empty Loop', EMPTY_CHECK_INTERVAL, 120)
 
     async def schedule_message(self, message: Message):
+        if not isinstance(message.content, str) or not message.content.strip():
+            raise ValueError('message content must be a non-empty string')
         async def send(geode: Geode):
             geode.server.emit(f'broadcast.{message.type}', message.content)
 
