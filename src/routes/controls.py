@@ -66,15 +66,16 @@ async def restart(request, geode: Geode):
 )
 @validate(json=Command)
 async def send_command(request, geode: Geode, body: Command):
+    command = getattr(body, 'command', None)
     if (
-        not isinstance(body.command, str)
-        or not body.command.strip()
-        or '\n' in body.command
-        or '\r' in body.command
-        or '\x00' in body.command
+        not isinstance(command, str)
+        or not command.strip()
+        or '\n' in command
+        or '\r' in command
+        or '\x00' in command
     ):
         raise SanicException('Command must be a non-empty single-line string.', status_code=400)
-    await geode.server.send_command(body.command.strip())
+    await geode.server.send_command(command.strip())
 
     return sanic.empty(status=201)
 
