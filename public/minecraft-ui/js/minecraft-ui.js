@@ -801,8 +801,13 @@ function showModal(title, message, confirmCallback) {
     
     // Set up confirm callback
     elements.modalConfirm.onclick = () => {
-        confirmCallback();
-        closeModal();
+        try {
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+        } finally {
+            closeModal();
+        }
     };
     
     // Show the modal
@@ -812,6 +817,9 @@ function showModal(title, message, confirmCallback) {
 // Close the modal dialog
 function closeModal() {
     elements.modal.classList.remove('active');
+    if (elements.modalConfirm) {
+        elements.modalConfirm.onclick = null;
+    }
 }
 
 // Show a toast notification
