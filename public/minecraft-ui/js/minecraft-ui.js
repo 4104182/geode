@@ -887,7 +887,7 @@ function updateUptime() {
         // Check if we have a valid server start timestamp
         if (window.serverStartTimestamp) {
             const now = Date.now(); // More efficient than new Date()
-            const uptimeMs = now - window.serverStartTimestamp;
+            const uptimeMs = Math.max(0, now - window.serverStartTimestamp);
             
             // Log occasionally for debugging
             if (Math.floor(uptimeMs / 1000) % 30 === 0) { // Log every 30 seconds
@@ -903,7 +903,7 @@ function updateUptime() {
         } else if (window.serverStartTime) {
             // Backward compatibility with old code
             const now = new Date();
-            const uptimeMs = now - window.serverStartTime;
+            const uptimeMs = Math.max(0, now - window.serverStartTime);
             
             const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
             const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
