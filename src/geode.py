@@ -32,7 +32,7 @@ class Geode:
         self.updates = UpdateManager(self)
         self._looper_task = asyncio.create_task(self.looper.start_looper(self), name='Looper')
 
-        if self.config.get('updates', {}).get('auto_update_if_empty', False):
+        if (self.config.get('updates') or {}).get('auto_update_if_empty', False):
             self.looper.add_loop(Geode.update_if_empty_loop, 'Update If Empty Loop', EMPTY_CHECK_INTERVAL, 120)
 
     async def schedule_message(self, message: Message):
@@ -67,7 +67,7 @@ class Geode:
         through the update flow (backup first, roll back on failure). A server that cannot start is logged, not
         raised, so the API stays up to diagnose it.
         """
-        if self.config.get('updates', {}).get('auto_update_on_start', True):
+        if (self.config.get('updates') or {}).get('auto_update_on_start', True):
             try:
                 if await self.updates.available_update():
                     await self.updates.apply()
