@@ -885,7 +885,7 @@ function padZero(num) {
 function updateUptime() {
     try {
         // Check if we have a valid server start timestamp
-        if (window.serverStartTimestamp) {
+        if (Number.isFinite(window.serverStartTimestamp)) {
             const now = Date.now(); // More efficient than new Date()
             const uptimeMs = now - window.serverStartTimestamp;
             
