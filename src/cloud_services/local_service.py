@@ -59,6 +59,8 @@ class LocalService(CloudService):
         shutil.copy(src_path, dest_path)
 
     def list_backups(self, bucket_name: str, glob_filter: str = '**/**/*.zip') -> BackupsList:
+        if not isinstance(glob_filter, str) or not glob_filter.strip() or "\x00" in glob_filter:
+            raise ValueError(f"Invalid glob filter: {glob_filter!r}")
         backup_path = Path('../server/backups')
         backup_root = backup_path.resolve()
         backups = []
