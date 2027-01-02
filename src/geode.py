@@ -111,7 +111,7 @@ class Geode:
             return
 
         now = datetime.now()
-        if self.empty_since is None:
+        if self.empty_since is None or now < self.empty_since:
             self.empty_since = now
             return
 
