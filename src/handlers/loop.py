@@ -42,14 +42,16 @@ class LoopHandler:
         if repetitions < 0:
             raise ValueError(f"repetitions must be >= 0, got {repetitions}")
 
+        callback_name = getattr(callback, '__name__', None) or type(callback).__name__
+
         async def task_function(geode):
             bold_name = f'{Colors.BOLD}{name}{Colors.END}'
 
-            logger.info(f"[Loops] Loading {bold_name} ({callback.__name__}) to loop every {interval} seconds. "
+            logger.info(f"[Loops] Loading {bold_name} ({callback_name}) to loop every {interval} seconds. "
                         f"Repetitions: {repetitions if repetitions > 0 else 'Infinite'}")
 
             if delay:
-                logger.info(f"[Loops] {bold_name} ({callback.__name__}) initial delay of {delay} seconds")
+                logger.info(f"[Loops] {bold_name} ({callback_name}) initial delay of {delay} seconds")
                 await asyncio.sleep(delay)
 
             loop_i = 0
