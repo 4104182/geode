@@ -26,12 +26,11 @@ class Geode:
         self.version = 'v1.0'
         self.start_time = datetime.now()
 
-        asyncio.create_task(self.looper.start_looper(self), name='Looper')
-
         logger.info(f'Running Geode {Colors.PURPLE}{self.version}{Colors.END}')
         self.server = server if server is not None else BedrockServer()
         self.empty_since: datetime | None = None
         self.updates = UpdateManager(self)
+        self._looper_task = asyncio.create_task(self.looper.start_looper(self), name='Looper')
 
         if self.config.get('updates', {}).get('auto_update_if_empty', False):
             self.looper.add_loop(Geode.update_if_empty_loop, 'Update If Empty Loop', EMPTY_CHECK_INTERVAL, 120)
