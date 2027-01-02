@@ -1,5 +1,6 @@
 import sanic
 from sanic import Blueprint
+from sanic.exceptions import SanicException
 
 from sanic_ext import validate, openapi
 from sanic_ext.extensions.openapi.definitions import RequestBody, Response
@@ -16,7 +17,10 @@ backups_blueprint = Blueprint('backups', '/backups')
     Response(BackupsList.doc_schema(), status=200)
 ])
 async def list_backups(request, geode: Geode):
-    backups = get_cloud_service().list_backups(ConfigHandler()['backup']['bucket_name'])
+    bucket_name = (ConfigHandler().get('backup') or {}).get('bucket_name')
+    if not bucket_name:
+        raise SanicException('Backup bucket_name is not configured.', status_code=503)
+    backups = get_cloud_service().list_backups(bucket_name)
 
     return sanic.json(backups.model_dump(), default=str)
 
