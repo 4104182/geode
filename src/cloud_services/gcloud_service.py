@@ -106,7 +106,12 @@ class GcloudService(CloudService):
 
         backups = []
         for blob in blobs:
-            if not blob.name or not blob.name.strip() or blob.name.rstrip().endswith('/'):
+            if (
+                not blob.name
+                or not blob.name.strip()
+                or blob.name.rstrip().endswith('/')
+                or any(ord(ch) < 32 or ord(ch) == 127 for ch in blob.name)
+            ):
                 continue
             normalized = blob.name.strip().lstrip('/')
             backups.append(Backup(
