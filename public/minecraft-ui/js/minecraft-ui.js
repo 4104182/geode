@@ -89,7 +89,12 @@ function init() {
         fetchBackups();
     }, BACKUP_REFRESH_INTERVAL);
 
-    window.addEventListener('beforeunload', cleanupResources);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        if (typeof window.removeEventListener === 'function') {
+            window.removeEventListener('beforeunload', cleanupResources);
+        }
+        window.addEventListener('beforeunload', cleanupResources);
+    }
 }
 
 function cleanupResources() {
