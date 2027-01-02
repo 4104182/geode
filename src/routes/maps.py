@@ -44,6 +44,9 @@ async def webpage_placeholder(_):
     ]
 )
 async def get_map(request: Request, layer: str, zoomlevel: int, x: int, z: int):
+    if not layer or '/' in layer or '\\' in layer or '\x00' in layer or layer in ('.', '..'):
+        return sanic.empty(404)
+
     regionx = math.floor(x // 10)
     regionz = math.floor(z // 10)
 
