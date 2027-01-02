@@ -29,6 +29,9 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
         mode = info.external_attr >> 16
         if stat.S_ISLNK(mode):
             raise ValueError(f"Symlink entry is not allowed in archive: {info.filename}")
+        file_type = stat.S_IFMT(mode)
+        if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+            raise ValueError(f"Special file entry is not allowed in archive: {info.filename}")
         target = resolve_within(dest_resolved, info.filename)
         if target == dest_resolved:
             continue
