@@ -1,4 +1,5 @@
 import asyncio
+import math
 from collections.abc import Callable
 
 from sanic.log import logger, Colors
@@ -35,11 +36,11 @@ class LoopHandler:
         :param delay: (Optional) The delay in seconds before starting the loop for the first time
         :param repetitions: (Optional) How many times should the loop be repeated. Set to 0 for infinite
         """
-        if interval <= 0:
+        if not math.isfinite(interval) or interval <= 0:
             raise ValueError(f"interval must be > 0, got {interval}")
-        if delay < 0:
+        if not math.isfinite(delay) or delay < 0:
             raise ValueError(f"delay must be >= 0, got {delay}")
-        if repetitions < 0:
+        if not math.isfinite(repetitions) or repetitions < 0:
             raise ValueError(f"repetitions must be >= 0, got {repetitions}")
 
         callback_name = getattr(callback, '__name__', None) or type(callback).__name__
