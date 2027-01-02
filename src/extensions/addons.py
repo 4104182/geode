@@ -17,7 +17,7 @@ import shutil
 import tempfile
 import zipfile
 
-from src.utils.safety import safe_extract_zip
+from src.utils.safety import resolve_within, safe_extract_zip
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -181,13 +181,17 @@ class AddonWorld:
 
             old = self.managed(name)
             for pack in old:
-                shutil.rmtree(pack.path)  # their world_*_packs.json entries are replaced in place below
+                if pack.path.is_symlink():
+                    pack.path.unlink()
+                else:
+                    shutil.rmtree(pack.path)  # their world_*_packs.json entries are replaced in place below
 
             installed = []
             for pack_type in PACK_TYPES:
                 of_type = [p for p in packs if p.type == pack_type]
                 for index, pack in enumerate(of_type):
-                    folder = self.pack_dir(pack_type) / (name if index == 0 else f'{name}-{index + 1}')
+                    folder_name = name if index == 0 else f'{name}-{index + 1}'
+                    folder = resolve_within(self.pack_dir(pack_type), folder_name)
                     folder.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(pack.path, folder)
                     (folder / MARKER).write_text(json.dumps({'name': name, 'version': version}, allow_nan=False) + '\n')
@@ -246,7 +250,10 @@ class AddonWorld:
             if len(kept) != len(entries):
                 self._write_enabled(pack_type, kept)
         for pack in packs:
-            shutil.rmtree(pack.path)
+            if pack.path.is_symlink():
+                pack.path.unlink()
+            else:
+                shutil.rmtree(pack.path)
 
     def unmanaged(self) -> list[dict]:
         """Packs the world enables that Geode did not install, wherever they are."""
