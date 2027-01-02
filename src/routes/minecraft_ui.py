@@ -18,7 +18,15 @@ MINECRAFT_UI_DIR = str(Path(PUBLIC_DIR) / 'minecraft-ui')
 @minecraft_ui_blueprint.route('/')
 async def minecraft_ui(request):
     """Serve the Minecraft-style UI."""
-    return await response.file(os.path.join(MINECRAFT_UI_DIR, 'index.html'))
+    try:
+        index_path = resolve_within(Path(MINECRAFT_UI_DIR), 'index.html')
+    except ValueError:
+        raise NotFound("File index.html not found")
+
+    if not index_path.is_file():
+        raise NotFound("File index.html not found")
+
+    return await response.file(str(index_path))
 
 
 @minecraft_ui_blueprint.route('/<path:path>')
