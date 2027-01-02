@@ -21,8 +21,9 @@ _active_update_task: asyncio.Task | None = None
 )
 async def update_status(request, geode: Geode):
     status = await geode.updates.status()
-    if is_dataclass(status['last_result']) and not isinstance(status['last_result'], type):
-        status['last_result'] = asdict(status['last_result'])
+    last_result = status.get('last_result')
+    if is_dataclass(last_result) and not isinstance(last_result, type):
+        status = {**status, 'last_result': asdict(last_result)}
 
     return sanic.json(UpdateStatus(**status).model_dump(), default=str)
 
