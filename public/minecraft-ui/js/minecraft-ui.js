@@ -216,6 +216,11 @@ async function fetchBackups() {
 
 // Send server control commands (start, stop, restart, kill)
 async function sendControlCommand(action) {
+    const allowedActions = new Set(['start', 'stop', 'restart', 'kill']);
+    if (!allowedActions.has(action)) {
+        showToast('Invalid control action', 'error');
+        return;
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
