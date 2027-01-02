@@ -295,7 +295,7 @@ async function createBackup() {
 }
 
 // Restore a backup
-async function restoreBackup(fullPath) {
+async function restoreBackup(fullPath, restoreType = 'full') {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
@@ -304,7 +304,7 @@ async function restoreBackup(fullPath) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ full_path: fullPath }),
+            body: JSON.stringify({ full_path: fullPath, restore_type: restoreType }),
             signal: controller.signal
         });
         
@@ -558,7 +558,7 @@ function updateBackupsUI(data) {
             showModal(
                 'Restore Backup',
                 `Are you sure you want to restore backup: ${getBackupDisplayName(backup.full_path)}?`,
-                () => restoreBackup(backup.full_path)
+                () => restoreBackup(backup.full_path, backup.type || 'full')
             );
         });
         
