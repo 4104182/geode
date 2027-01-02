@@ -11,6 +11,7 @@ from pathlib import Path
 from sanic.log import logger, Colors
 
 from src.extensions import sources
+from src.utils.safety import resolve_within
 from src.extensions.addons import AddonError, AddonWorld
 from src.models.settings import ExtensionSettings, GithubSource, PypiSource
 from src.runtimes.base import ServerRuntime
@@ -74,13 +75,14 @@ class ExtensionManager:
 
     def _state(self) -> dict:
         try:
-            if self.state_file.is_symlink():
+            if self.state_file.is_symlink() or self.state_file.parent.is_symlink():
                 return {}
             with self.state_file.open(encoding='utf-8') as _fh:
                 raw = _fh.read(16 * 1024 * 1024 + 1)
             if len(raw) > 16 * 1024 * 1024:
                 return {}
-            return json.loads(raw, parse_constant=_reject_json_constant)
+            parsed = json.loads(raw, parse_constant=_reject_json_constant)
+            return parsed if isinstance(parsed, dict) else {}
         except (OSError, ValueError):
             return {}
 
@@ -203,7 +205,7 @@ class ExtensionManager:
             raise AddonError(f'{extension.name} {version} needs BDS {release.target} or newer, and the server runs '
                              f'{self.runtime.version()}')
         with tempfile.TemporaryDirectory() as temp:
-            archive = Path(temp) / release.filename
+            archive = resolve_within(Path(temp), release.filename)
             logger.info(f'{Colors.BOLD}{Colors.BLUE}Downloading addon {extension.name} {version}...{Colors.END}')
             await sources.download(release.url, archive)
             world.world_dir.mkdir(parents=True, exist_ok=True)
