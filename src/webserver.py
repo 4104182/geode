@@ -72,6 +72,7 @@ logging.config.dictConfig({
             'filename': 'geode.log',
             'maxBytes': 2000000,
             'backupCount': 6,
+            'encoding': 'utf-8',
             'level': 'DEBUG'
         }
     },
