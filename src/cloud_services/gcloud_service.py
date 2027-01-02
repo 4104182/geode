@@ -64,6 +64,8 @@ class GcloudService(CloudService):
             or "\x00" in str(local_dest_path)
         ):
             raise ValueError(f"Invalid local destination path: {local_dest_path!r}")
+        if Path(local_dest_path).is_symlink():
+            raise ValueError(f"Symlink destination path is not allowed: {local_dest_path}")
         if (
             not isinstance(cloud_backup_name, str)
             or not cloud_backup_name.strip()
