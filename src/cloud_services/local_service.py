@@ -1,11 +1,29 @@
 import os.path
 import shutil
 from datetime import datetime
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from .base import CloudService
-from pathlib import Path
-
 from ..models.backups import Backup, BackupsList
+from ..utils.safety import resolve_within
+
+
+def _resolve_backup_path(raw_path: str) -> Path:
+    """Confine local backup paths strictly within `../server/backups`."""
+    if not raw_path or "\x00" in raw_path:
+        raise ValueError("Invalid backup path")
+    if PurePosixPath(raw_path).is_absolute() or PureWindowsPath(raw_path).is_absolute() or PureWindowsPath(raw_path).drive:
+        raise ValueError(f"Absolute backup path is not allowed: {raw_path}")
+
+    backup_root = Path("../server/backups").resolve()
+    candidate = Path(raw_path).resolve()
+    if candidate.is_relative_to(backup_root) and candidate != backup_root:
+        return candidate
+
+    resolved = resolve_within(backup_root, raw_path)
+    if resolved == backup_root:
+        raise ValueError(f"Backup path must reference a file inside backups directory: {raw_path}")
+    return resolved
 
 
 class LocalService(CloudService):
@@ -19,8 +37,9 @@ class LocalService(CloudService):
         :param backup_path: The local path to the file to upload
         :param cloud_dest_path: The storage path to the file in the bucket
         """
-        Path("../" + cloud_dest_path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(backup_path, f"../{cloud_dest_path}")
+        dest_path = _resolve_backup_path(cloud_dest_path)
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(backup_path, dest_path)
 
     def download_backup(self, bucket_name: str, local_dest_path: Path, cloud_backup_name: str):
         """
@@ -30,8 +49,10 @@ class LocalService(CloudService):
         :param local_dest_path: The local path to the file to download
         :param cloud_backup_name: The storage path to the file in the bucket
         """
-        Path(f"../{local_dest_path}").parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(f"../{cloud_backup_name}", local_dest_path)
+        src_path = _resolve_backup_path(cloud_backup_name)
+        dest_path = Path(local_dest_path)
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src_path, dest_path)
 
     def list_backups(self, bucket_name: str, glob_filter: str = '**/**/*.zip') -> BackupsList:
         backup_path = Path('../server/backups')
