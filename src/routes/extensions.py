@@ -26,9 +26,10 @@ async def list_extensions(request, geode: Geode):
     managed = []
     for extension in extensions.get('managed', []):
         active = extension.get('state') in ('installed', 'missing')
+        name = extension.get('name')
         load_problems = (
-            problems.get(extension['name'], [])
-            if problems is not None and active
+            problems.get(name, [])
+            if problems is not None and active and isinstance(name, str)
             else None
         )
         managed.append({**extension, 'load_problems': load_problems})
