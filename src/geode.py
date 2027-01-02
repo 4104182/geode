@@ -22,14 +22,14 @@ class Geode:
     looper: LoopHandler = LoopHandler()
     server: BedrockServer
 
-    def __init__(self, server: BedrockServer = BedrockServer()):
+    def __init__(self, server: BedrockServer | None = None):
         self.version = 'v1.0'
         self.start_time = datetime.now()
 
         asyncio.create_task(self.looper.start_looper(self), name='Looper')
 
         logger.info(f'Running Geode {Colors.PURPLE}{self.version}{Colors.END}')
-        self.server = server
+        self.server = server if server is not None else BedrockServer()
         self.empty_since: datetime | None = None
         self.updates = UpdateManager(self)
 
