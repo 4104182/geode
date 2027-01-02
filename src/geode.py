@@ -118,6 +118,9 @@ class Geode:
         if now - self.empty_since < EMPTY_UPDATE_AFTER:
             return
 
+        if self.updates.in_progress:
+            return
+
         update = await self.updates.available_update()
         if update and not self.updates.in_progress:
             logger.info(f'Server has been empty since {self.empty_since:%H:%M}. Updating {Colors.YELLOW}{update}{Colors.END}')
