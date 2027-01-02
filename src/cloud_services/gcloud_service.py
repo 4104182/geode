@@ -33,6 +33,11 @@ class GcloudService(CloudService):
             or not cloud_dest_path.strip()
             or "\x00" in cloud_dest_path
             or cloud_dest_path.rstrip().endswith("/")
+            or PurePosixPath(cloud_dest_path).is_absolute()
+            or PureWindowsPath(cloud_dest_path).is_absolute()
+            or PureWindowsPath(cloud_dest_path).drive
+            or ".." in PurePosixPath(cloud_dest_path).parts
+            or ".." in PureWindowsPath(cloud_dest_path).parts
         ):
             raise ValueError(f"Invalid cloud destination path: {cloud_dest_path!r}")
         if (
