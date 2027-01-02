@@ -51,7 +51,7 @@ class RelayHandler:
         await cls._relay(client,
                          RelayModelType.CRASH,
                         "The Server Crashed",
-                        "The server has crashed unexpectedly. Please wait for a CM to restart the server and check"
+                        "The server has crashed unexpectedly. Please wait for a CM to restart the server and check "
                         "that the server is okay to continue playing!\n"
                         "-# *Powered by **Geode***")
 
