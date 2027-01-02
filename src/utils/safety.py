@@ -23,7 +23,6 @@ def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
 def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
     """Extract a ZipFile into `dest_dir` while rejecting Zip Slip paths and symlink entries."""
     dest_resolved = dest_dir.resolve()
-    dest_resolved.mkdir(parents=True, exist_ok=True)
 
     to_extract = []
     for info in zip_file.infolist():
@@ -35,5 +34,6 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
             continue
         to_extract.append(info)
 
+    dest_resolved.mkdir(parents=True, exist_ok=True)
     for info in to_extract:
         zip_file.extract(info, path=dest_resolved)
