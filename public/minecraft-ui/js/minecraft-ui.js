@@ -833,11 +833,18 @@ function showToast(message, type = 'info') {
     elements.toastContainer.appendChild(toast);
     
     // Auto-remove toast after 5 seconds
-    setTimeout(() => removeToast(toast), 5000);
+    toast._autoRemoveTimer = setTimeout(() => removeToast(toast), 5000);
 }
 
 // Remove a toast notification
 function removeToast(toast) {
+    if (!toast || toast.classList.contains('closing')) {
+        return;
+    }
+    if (toast._autoRemoveTimer != null) {
+        clearTimeout(toast._autoRemoveTimer);
+        toast._autoRemoveTimer = null;
+    }
     toast.classList.add('closing');
     setTimeout(() => {
         if (toast.parentNode) {
