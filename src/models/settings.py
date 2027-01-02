@@ -19,6 +19,13 @@ class EndstoneSettings(BaseModel):
     version: str | None = None
     path: str = '/endstone'  # Holds the Endstone virtual environment, apart from Geode's and from server/
 
+    @field_validator('path')
+    @classmethod
+    def check_path(cls, value: str) -> str:
+        if not isinstance(value, str) or not value.strip() or '\x00' in value:
+            raise ValueError(f'Invalid Endstone path: {value!r}')
+        return value
+
 
 class PypiSource(BaseModel):
     model_config = ConfigDict(extra='forbid')
