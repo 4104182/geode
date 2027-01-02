@@ -878,7 +878,11 @@ function capitalizeFirstLetter(string) {
 
 // Helper function to pad numbers with leading zero
 function padZero(num) {
-    return num.toString().padStart(2, '0');
+    const value = Number(num);
+    if (num === null || num === undefined || !Number.isFinite(value)) {
+        return '00';
+    }
+    return Math.trunc(value).toString().padStart(2, '0');
 }
 
 // Update uptime display
