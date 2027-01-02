@@ -150,9 +150,11 @@ function setupEventListeners() {
 
 // Helper function to fetch with retry
 async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
+    const retries = Number.isFinite(maxRetries) ? Math.max(1, Math.floor(maxRetries)) : 3;
+    const delay = Number.isFinite(retryDelay) && retryDelay >= 0 ? retryDelay : 0;
     let lastError = null;
     
-    for (let attempt = 0; attempt < maxRetries; attempt++) {
+    for (let attempt = 0; attempt < retries; attempt++) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 30000);
         try {
@@ -162,12 +164,12 @@ async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
             const data = await response.json();
             return { success: true, data };
         } catch (error) {
-            console.warn(`Attempt ${attempt + 1}/${maxRetries} failed for ${url}:`, error);
+            console.warn(`Attempt ${attempt + 1}/${retries} failed for ${url}:`, error);
             lastError = error;
             
-            if (attempt < maxRetries - 1) {
+            if (attempt < retries - 1) {
                 // Wait before next retry
-                await new Promise(resolve => setTimeout(resolve, retryDelay));
+                await new Promise(resolve => setTimeout(resolve, delay));
             }
         } finally {
             clearTimeout(timer);
