@@ -17,7 +17,8 @@ messages_blueprint = Blueprint('messages', '/messages')
 )
 @validate(json=Message)
 async def schedule_message(request, geode: Geode, body: Message):
-    if not isinstance(body.content, str) or not body.content.strip():
+    content = getattr(body, 'content', None)
+    if not isinstance(content, str) or not content.strip():
         raise SanicException('Message content must be a non-empty string.', status_code=400)
     await geode.schedule_message(body)
 
