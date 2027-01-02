@@ -106,10 +106,16 @@ class EndstoneRuntime(ServerRuntime):
         return PREFIX.sub('', ANSI.sub('', raw), count=1)
 
     @staticmethod
-    async def _run(*command: str) -> tuple[int, str]:
+    async def _run(*command: str, timeout: float = 120.0) -> tuple[int, str]:
         process = await asyncio.subprocess.create_subprocess_exec(
             *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
-        output, _ = await process.communicate()
+        try:
+            output, _ = await asyncio.wait_for(process.communicate(), timeout=timeout)
+        except BaseException:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+            raise
         return process.returncode, output.decode(errors='replace').strip()
 
     async def _check(self, *command: str) -> str:
@@ -149,7 +155,10 @@ class EndstoneRuntime(ServerRuntime):
         if not self.python.exists():
             return []
         output = await self._check(str(self.python), '-c', PLUGINS_SCRIPT)
-        return json.loads(output.splitlines()[-1], parse_constant=_reject_json_constant)
+        lines = output.splitlines()
+        if not lines:
+            return []
+        return json.loads(lines[-1], parse_constant=_reject_json_constant)
 
     async def change_plugins(self, install: list[str], uninstall: list[str]) -> None:
         uv = shutil.which('uv')
