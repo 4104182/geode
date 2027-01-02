@@ -703,6 +703,10 @@ function ansiToHtml(text) {
                 italic = false;
             } else if (code === 24) {
                 underline = false;
+            } else if (code === 39) {
+                currentStyles = currentStyles.filter(s => !s.startsWith('color'));
+            } else if (code === 49) {
+                currentStyles = currentStyles.filter(s => !s.startsWith('background'));
             } else if (ANSI_COLORS[code]) {
                 // Remove any existing foreground color
                 currentStyles = currentStyles.filter(s => !s.startsWith('color'));
