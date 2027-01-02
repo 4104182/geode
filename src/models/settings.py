@@ -28,7 +28,7 @@ class PypiSource(BaseModel):
     @field_validator('pypi')
     @classmethod
     def check_pypi(cls, value: str) -> str:
-        if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?', value):
+        if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?', value):
             raise ValueError(f'Invalid PyPI package name: {value!r}')
         return value
 
