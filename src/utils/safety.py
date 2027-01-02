@@ -23,6 +23,7 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
     dest_resolved = dest_dir.resolve()
     dest_resolved.mkdir(parents=True, exist_ok=True)
 
+    to_extract = []
     for info in zip_file.infolist():
         mode = info.external_attr >> 16
         if stat.S_ISLNK(mode):
@@ -30,4 +31,7 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
         target = resolve_within(dest_resolved, info.filename)
         if target == dest_resolved:
             continue
+        to_extract.append(info)
+
+    for info in to_extract:
         zip_file.extract(info, path=dest_resolved)
