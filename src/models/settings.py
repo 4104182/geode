@@ -135,5 +135,9 @@ def server_settings(config) -> ServerSettings:
     """
     The `server:` section of the config, validated. A typo in a key or the runtime name fails loudly.
     """
+    if config is None:
+        return ServerSettings.model_validate({})
+    if not isinstance(config, dict):
+        raise ValueError(f'Config must be a mapping, got {type(config).__name__}')
     raw = config.get('server')
     return ServerSettings.model_validate({} if raw is None else raw)
