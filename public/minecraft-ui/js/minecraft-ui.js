@@ -924,11 +924,11 @@ function formatDate(dateString) {
 
 // Extract backup name from full path
 function getBackupDisplayName(fullPath) {
-    if (!fullPath) return 'Unknown';
-    
-    // Extract the filename from the path
-    const pathParts = fullPath.split('/');
-    return pathParts[pathParts.length - 1];
+    if (typeof fullPath !== 'string' || !fullPath.trim()) return 'Unknown';
+
+    // Extract the filename from POSIX or Windows paths, ignoring trailing separators
+    const pathParts = fullPath.split(/[/\\]+/).filter(Boolean);
+    return pathParts.length ? pathParts[pathParts.length - 1] : 'Unknown';
 }
 
 // Initialize on DOM loaded
