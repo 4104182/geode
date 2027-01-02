@@ -106,7 +106,7 @@ class ExtensionSettings(BaseModel):
     def check_source(self):
         if self.kind == 'addon' and not isinstance(self.source, GithubSource):
             raise ValueError(f'Addon {self.name}: addons come from a GitHub release')
-        if self.kind == 'plugin' and isinstance(self.source, GithubSource) and not self.source.asset.endswith('.whl'):
+        if self.kind == 'plugin' and isinstance(self.source, GithubSource) and (not self.source.asset.endswith('.whl') or self.source.asset == '.whl'):
             raise ValueError(f'Plugin {self.name}: a GitHub plugin asset must be a wheel (*.whl)')
         return self
 
