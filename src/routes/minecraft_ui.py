@@ -1,4 +1,5 @@
 import os
+import stat
 from pathlib import Path
 
 from sanic import Blueprint, response
@@ -35,28 +36,45 @@ async def minecraft_ui_static(request, path):
     return await response.file(str(file_path))
 
 
+def _create_placeholder_file(font_path: Path, content: str) -> None:
+    """Atomically create a placeholder font file without following symlinks or blocking."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, 'O_NOFOLLOW'):
+        flags |= os.O_NOFOLLOW
+    if hasattr(os, 'O_NONBLOCK'):
+        flags |= os.O_NONBLOCK
+
+    try:
+        fd = os.open(font_path, flags, 0o644)
+    except FileExistsError:
+        return
+
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise ValueError(f"Placeholder font path is not a regular file: {font_path}")
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            fd = -1
+            f.write(content)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
 # Utility function to check if a font exists and download it if it doesn't
 @minecraft_ui_blueprint.route('/check-fonts')
 async def check_fonts(request):
     """Check if the Minecraft fonts exist and create placeholders if they don't."""
     font_dir = Path(MINECRAFT_UI_DIR) / 'fonts'
     font_dir.mkdir(exist_ok=True)
-    
+
     # Check for minecraft-ten.woff2 font
     minecraft_ten = font_dir / 'minecraft-ten.woff2'
-    if not minecraft_ten.exists():
-        # Create a placeholder file with a message
-        minecraft_ten.touch()
-        with open(minecraft_ten, 'w') as f:
-            f.write('# Placeholder for Minecraft Ten font.\n')
-    
+    _create_placeholder_file(minecraft_ten, '# Placeholder for Minecraft Ten font.\n')
+
     # Check for minecraft-seven.woff2 font
     minecraft_seven = font_dir / 'minecraft-seven.woff2'
-    if not minecraft_seven.exists():
-        # Create a placeholder file with a message
-        minecraft_seven.touch()
-        with open(minecraft_seven, 'w') as f:
-            f.write('# Placeholder for Minecraft Seven font.\n')
+    _create_placeholder_file(minecraft_seven, '# Placeholder for Minecraft Seven font.\n')
     
     return response.json({
         "message": "Font check completed. You'll need to replace the placeholder font files with real Minecraft-style fonts.",
