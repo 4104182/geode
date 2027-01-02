@@ -445,7 +445,12 @@ function updateTasksUI(data) {
     }
     
     // Defensive check - if data is null/undefined or doesn't have the expected structure
-    if (!tasks || !Array.isArray(tasks) || tasks.length === 0) {
+    if (!tasks || !Array.isArray(tasks)) {
+        elements.tasksContainer.innerHTML = '<p>No active tasks.</p>';
+        return;
+    }
+    tasks = tasks.filter(task => task && typeof task === 'object');
+    if (tasks.length === 0) {
         elements.tasksContainer.innerHTML = '<p>No active tasks.</p>';
         return;
     }
