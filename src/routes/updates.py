@@ -1,5 +1,5 @@
 import asyncio
-from dataclasses import asdict
+from dataclasses import asdict, is_dataclass
 
 import sanic
 from sanic import Blueprint
@@ -21,8 +21,9 @@ _active_update_task: asyncio.Task | None = None
 )
 async def update_status(request, geode: Geode):
     status = await geode.updates.status()
-    if status['last_result'] is not None:
-        status['last_result'] = asdict(status['last_result'])
+    last_result = status['last_result']
+    if is_dataclass(last_result) and not isinstance(last_result, type):
+        status['last_result'] = asdict(last_result)
 
     return sanic.json(UpdateStatus(**status).model_dump(), default=str)
 
