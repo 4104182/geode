@@ -100,7 +100,7 @@ async def init_handler(application: Sanic):
 @app.before_server_stop
 async def stop_handler(application: Sanic):
     application.ctx.preemption = True
-    if handler is None:
+    if handler is None or getattr(handler, 'server', None) is None:
         return
     handler.server.emit('preemption')
     while handler.server.status != 'stopped':
