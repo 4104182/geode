@@ -57,6 +57,7 @@ let logEventSource = null;
 let logReconnectTimer = null;
 let updateInterval = null;
 let backupInterval = null;
+let serverInfoRefreshTimer = null;
 
 // Initialize the application
 function init() {
@@ -93,6 +94,10 @@ function init() {
 }
 
 function cleanupResources() {
+    if (serverInfoRefreshTimer) {
+        clearTimeout(serverInfoRefreshTimer);
+        serverInfoRefreshTimer = null;
+    }
     if (logReconnectTimer) {
         clearTimeout(logReconnectTimer);
         logReconnectTimer = null;
@@ -230,7 +235,13 @@ async function sendControlCommand(action) {
         showToast(`Server ${action} command sent successfully`, 'success');
         
         // Refresh server info after a short delay
-        setTimeout(fetchServerInfo, 1000);
+        if (serverInfoRefreshTimer) {
+            clearTimeout(serverInfoRefreshTimer);
+        }
+        serverInfoRefreshTimer = setTimeout(() => {
+            serverInfoRefreshTimer = null;
+            fetchServerInfo();
+        }, 1000);
     } catch (error) {
         showToast(`Error: ${error.message}`, 'error');
         console.error(`Error sending ${action} command:`, error);
