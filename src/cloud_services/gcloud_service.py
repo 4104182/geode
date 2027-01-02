@@ -53,6 +53,12 @@ class GcloudService(CloudService):
         """
         bucket_name = _validate_bucket_name(bucket_name)
         if (
+            not isinstance(local_dest_path, (str, Path))
+            or not str(local_dest_path).strip()
+            or "\x00" in str(local_dest_path)
+        ):
+            raise ValueError(f"Invalid local destination path: {local_dest_path!r}")
+        if (
             not isinstance(cloud_backup_name, str)
             or not cloud_backup_name.strip()
             or "\x00" in cloud_backup_name
