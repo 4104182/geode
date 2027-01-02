@@ -56,10 +56,13 @@ class LocalService(CloudService):
 
     def list_backups(self, bucket_name: str, glob_filter: str = '**/**/*.zip') -> BackupsList:
         backup_path = Path('../server/backups')
+        backup_root = backup_path.resolve()
         backups = []
 
         for i in list(backup_path.glob(glob_filter)):
             if i.is_symlink() or not i.is_file():
+                continue
+            if not i.resolve().is_relative_to(backup_root):
                 continue
             backups.append(Backup(
                 name=i.name,
