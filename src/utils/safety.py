@@ -10,6 +10,8 @@ def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
         raise ValueError("Invalid path")
     if PurePosixPath(raw).is_absolute() or PureWindowsPath(raw).is_absolute() or PureWindowsPath(raw).drive:
         raise ValueError(f"Absolute path is not allowed: {raw}")
+    if ".." in PureWindowsPath(raw).parts or ".." in PurePosixPath(raw).parts:
+        raise ValueError(f"Path traversal is not allowed: {raw}")
 
     base_resolved = base_dir.resolve()
     candidate = (base_resolved / raw).resolve()
