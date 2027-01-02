@@ -10,13 +10,21 @@ from src.models.info import Info, Status, Task, TasksList, Uptime, Version
 
 information_blueprint = Blueprint('information', '/info')
 
+
+def _current_tasks() -> TasksList:
+    root = []
+    for task in asyncio.tasks.all_tasks():
+        coro = task.get_coro()
+        coro_name = getattr(coro, '__qualname__', None) or type(coro).__name__
+        root.append(Task(name=task.get_name(), coro=coro_name))
+    return TasksList(root=root)
+
 @information_blueprint.get('/')
 @openapi.definition(response=[
     Response(Info.doc_schema(), status=200)
 ])
 async def info(request, geode: Geode):
-    root = [Task(name=task.get_name(), coro=task.get_coro().__qualname__) for task in asyncio.tasks.all_tasks()]
-    task_list = TasksList(root=root)
+    task_list = _current_tasks()
 
     response = Info(status=geode.server.status,
                     tasks=task_list,
@@ -32,8 +40,7 @@ async def info(request, geode: Geode):
     Response(TasksList.doc_schema(), status=200)
 ])
 async def tasks(request, geode: Geode):
-    root = [Task(name=task.get_name(), coro=task.get_coro().__qualname__) for task in asyncio.tasks.all_tasks()]
-    response = TasksList(root=root)
+    response = _current_tasks()
     return sanic.json(response.model_dump(), default=str)
 
 @information_blueprint.get('/status')
