@@ -21,6 +21,8 @@ _active_update_task: asyncio.Task | None = None
 )
 async def update_status(request, geode: Geode):
     status = await geode.updates.status()
+    if not isinstance(status, dict):
+        raise SanicException('Invalid update status payload.', status_code=500)
     last_result = status.get('last_result')
     if is_dataclass(last_result) and not isinstance(last_result, type):
         status = {**status, 'last_result': asdict(last_result)}
