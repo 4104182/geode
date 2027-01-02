@@ -494,6 +494,7 @@ function updateTasksUI(data) {
 
 // Update backups list in the UI
 function updateBackupsUI(data) {
+    if (!elements || !elements.backupsContainer) return;
     console.log('Backups data:', data); // Debug log
     
     // Defensive check with more logging
