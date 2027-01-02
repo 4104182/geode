@@ -22,9 +22,14 @@ def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
     return candidate
 
 
-def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
+def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: str | Path) -> None:
     """Extract a ZipFile into `dest_dir` while rejecting Zip Slip paths and symlink entries."""
-    dest_resolved = dest_dir.resolve()
+    if not isinstance(dest_dir, (str, Path)):
+        raise ValueError("Invalid destination directory")
+    dest_raw = str(dest_dir)
+    if not dest_raw or not dest_raw.strip() or "\x00" in dest_raw:
+        raise ValueError("Invalid destination directory")
+    dest_resolved = Path(dest_raw).resolve()
 
     to_extract = []
     for info in zip_file.infolist():
