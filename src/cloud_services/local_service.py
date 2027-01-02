@@ -10,7 +10,7 @@ from ..utils.safety import resolve_within
 
 def _resolve_backup_path(raw_path: str) -> Path:
     """Confine local backup paths strictly within `../server/backups`."""
-    if not raw_path or "\x00" in raw_path:
+    if not raw_path or not raw_path.strip() or "\x00" in raw_path:
         raise ValueError("Invalid backup path")
     if PurePosixPath(raw_path).is_absolute() or PureWindowsPath(raw_path).is_absolute() or PureWindowsPath(raw_path).drive:
         raise ValueError(f"Absolute backup path is not allowed: {raw_path}")
