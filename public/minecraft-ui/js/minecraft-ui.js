@@ -329,7 +329,9 @@ function setupLogStream() {
 
     // Close any existing connection
     if (logEventSource) {
-        logEventSource.close();
+        if (typeof logEventSource.close === 'function') {
+            logEventSource.close();
+        }
         logEventSource = null;
     }
 
