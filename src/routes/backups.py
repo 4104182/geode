@@ -21,7 +21,10 @@ async def list_backups(request, geode: Geode):
     bucket_name = backup_cfg.get('bucket_name') if isinstance(backup_cfg, dict) else None
     if not isinstance(bucket_name, str) or not bucket_name.strip():
         raise SanicException('Backup bucket_name is not configured.', status_code=503)
-    backups = get_cloud_service().list_backups(bucket_name.strip())
+    cleaned_bucket = bucket_name.strip()
+    if cleaned_bucket in ('.', '..') or '/' in cleaned_bucket or '\\' in cleaned_bucket:
+        raise SanicException('Backup bucket_name is invalid.', status_code=503)
+    backups = get_cloud_service().list_backups(cleaned_bucket)
 
     return sanic.json(backups.model_dump(), default=str)
 
