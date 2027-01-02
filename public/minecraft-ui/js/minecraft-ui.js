@@ -864,7 +864,8 @@ function handleControlAction(action, actionTitle) {
             message = 'Are you sure you want to force kill the server? This may cause data loss!';
             break;
         default:
-            message = 'Are you sure you want to perform this action?';
+            showToast(`Unsupported control action: ${action}`, 'error');
+            return;
     }
     
     showModal(actionTitle, message, () => sendControlCommand(action));
