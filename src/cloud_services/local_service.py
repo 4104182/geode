@@ -66,7 +66,7 @@ class LocalService(CloudService):
                 continue
             backups.append(Backup(
                 name=i.name,
-                type=str(i.parts[-2]),
+                type=i.parent.name if i.parent != backup_path else 'unknown',
                 full_path=str(i),
                 timestamp=datetime.fromtimestamp(os.path.getctime(i)),
                 size_bytes=os.path.getsize(i),
