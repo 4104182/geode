@@ -11,6 +11,7 @@ from src.geode import Geode
 from src.models.updates import UpdateStatus
 
 updates_blueprint = Blueprint('updates', '/updates')
+_active_update_task: asyncio.Task | None = None
 
 
 @updates_blueprint.get('/')
@@ -35,9 +36,18 @@ async def update_status(request, geode: Geode):
     summary="Apply the available update: back up, install, start, and roll back if the server does not start"
 )
 async def apply_update(request, geode: Geode):
-    if geode.updates.in_progress:
+    global _active_update_task
+    if geode.updates.in_progress or (_active_update_task is not None and not _active_update_task.done()):
         raise SanicException('An update is already in progress', status_code=409)
 
-    asyncio.create_task(geode.updates.apply(), name='Server Update')
+    task = asyncio.create_task(geode.updates.apply(), name='Server Update')
+    _active_update_task = task
+
+    def _clear_task(done_task: asyncio.Task):
+        global _active_update_task
+        if _active_update_task is done_task:
+            _active_update_task = None
+
+    task.add_done_callback(_clear_task)
 
     return sanic.empty(status=202)
