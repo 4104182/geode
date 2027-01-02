@@ -816,6 +816,7 @@ function closeModal() {
 
 // Show a toast notification
 function showToast(message, type = 'info') {
+    if (!elements || !elements.toastContainer) return;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     
