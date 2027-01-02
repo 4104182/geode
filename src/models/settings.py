@@ -68,6 +68,8 @@ class LoadCheck(BaseModel):
     @classmethod
     def check_pattern(cls, value: str | None) -> str | None:
         if value is not None:
+            if not value.strip():
+                raise ValueError(f'{value!r} is not a valid regular expression: pattern must not be blank')
             try:
                 re.compile(value)
             except re.error as e:
