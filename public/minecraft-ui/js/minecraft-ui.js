@@ -150,6 +150,9 @@ function setupEventListeners() {
 
 // Helper function to fetch with retry
 async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
+    if (typeof url !== 'string' || !url.trim()) {
+        return { success: false, error: new TypeError('URL must be a non-empty string') };
+    }
     let lastError = null;
     
     for (let attempt = 0; attempt < maxRetries; attempt++) {
