@@ -61,7 +61,7 @@ class GcloudService(CloudService):
         if (
             not isinstance(local_dest_path, (str, Path))
             or not str(local_dest_path).strip()
-            or "\x00" in str(local_dest_path)
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in str(local_dest_path))
         ):
             raise ValueError(f"Invalid local destination path: {local_dest_path!r}")
         if (
