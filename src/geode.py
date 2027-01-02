@@ -124,6 +124,9 @@ class Geode:
             raise
 
     async def restore_backup(self, backup_path: str):
+        if not isinstance(backup_path, str) or not backup_path.strip() or '\x00' in backup_path:
+            raise ValueError('backup_path must be a non-empty string')
+        backup_path = backup_path.strip()
         logger.info(f'Restoring backup {Colors.YELLOW}{backup_path}{Colors.END}')
         logger.info('Backing up current save...')
         await self.initiate_save('backup')
