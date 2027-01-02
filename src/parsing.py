@@ -39,6 +39,8 @@ def parse_line(parsers: list[EventParser], line: str, status: str | None = None)
     Match a console line (prefix already stripped) against the parsers, first match wins.
     Parsers limited to certain statuses are skipped unless the server has one of them.
     """
+    if not isinstance(line, str):
+        return None
     for event in parsers:
         if event.statuses is not None and status not in event.statuses:
             continue
