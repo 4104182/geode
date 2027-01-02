@@ -24,10 +24,10 @@ async def list_extensions(request, geode: Geode):
     if geode.server.running and geode.server.startup_log_complete():
         problems = await geode.server.extensions.load_problems(geode.server.startup_log)
     managed = []
-    for extension in extensions.get('managed', []):
+    for extension in (extensions.get('managed') or []):
         active = extension.get('state') in ('installed', 'missing')
         load_problems = (
-            problems.get(extension['name'], [])
+            problems.get(extension.get('name'), [])
             if problems is not None and active
             else None
         )
