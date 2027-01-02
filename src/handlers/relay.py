@@ -14,6 +14,8 @@ class RelayHandler:
                     embed_title: str,
                     embed_content: str,
                     name: Optional[str] = "Geode"):
+        if client is None:
+            return
         await server_relay_v_1_relay_post.asyncio(client=client, body=RelayModel(
             type_=message_type,
             content='',
