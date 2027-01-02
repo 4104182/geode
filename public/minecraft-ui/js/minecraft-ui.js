@@ -376,14 +376,14 @@ function updateServerInfo(data) {
     }
     
     // Update version info
-    if (data.minecraft_version) {
-        elements.version.textContent = `MC Version: ${data.minecraft_version}`;
-    }
+    elements.version.textContent = data.minecraft_version
+        ? `MC Version: ${data.minecraft_version}`
+        : 'MC Version: --';
     
     // Update Geode version
-    if (data.geode_version) {
-        elements.geodeVersion.textContent = `Geode: ${data.geode_version}`;
-    }
+    elements.geodeVersion.textContent = data.geode_version
+        ? `Geode: ${data.geode_version}`
+        : 'Geode: --';
     
     // Store the start time globally so we can update uptime continuously
     const serverStart = data.server_start;
