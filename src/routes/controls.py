@@ -122,7 +122,7 @@ async def log_tail(request: Request, geode: Geode):
         while (
             request.transport is not None
             and not request.transport.is_closing()
-            and not request.app.ctx.preemption
+            and not getattr(request.app.ctx, 'preemption', False)
         ):
             file = _open_regular_log_file(log_file)
             if file is not None:
