@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timedelta
+from pathlib import PurePosixPath, PureWindowsPath
 
 from typing_extensions import Literal
 
@@ -143,6 +144,16 @@ class Geode:
         if not isinstance(backup_path, str) or not backup_path.strip() or '\x00' in backup_path:
             raise ValueError('backup_path must be a non-empty string')
         backup_path = backup_path.strip()
+        posix_path = PurePosixPath(backup_path)
+        win_path = PureWindowsPath(backup_path)
+        if (
+            posix_path.is_absolute()
+            or win_path.is_absolute()
+            or win_path.drive
+            or '..' in posix_path.parts
+            or '..' in win_path.parts
+        ):
+            raise ValueError('backup_path must be a relative path without parent traversal')
         logger.info(f'Restoring backup {Colors.YELLOW}{backup_path}{Colors.END}')
         logger.info('Backing up current save...')
         await self.initiate_save('backup')
