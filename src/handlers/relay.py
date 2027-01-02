@@ -60,8 +60,12 @@ class RelayHandler:
 
     @classmethod
     async def relay_message(cls, client: AuthenticatedClient, content: str):
-        if not isinstance(content, str) or not content.strip():
-            raise ValueError("Relay message content must be a non-empty string")
+        if (
+            not isinstance(content, str)
+            or not content.strip()
+            or any((ord(ch) < 32 and ch not in ('\n', '\r', '\t')) or ord(ch) == 127 for ch in content)
+        ):
+            raise ValueError("Relay message content must be a non-empty string without control characters")
         await cls._relay(client,
                          RelayModelType.OTHER,
                         "Server Message",
