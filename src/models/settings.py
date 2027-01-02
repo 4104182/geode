@@ -98,7 +98,7 @@ class ExtensionSettings(BaseModel):
     @field_validator('name')
     @classmethod
     def check_name(cls, value: str) -> str:
-        if not re.fullmatch(r'[a-z0-9][a-z0-9_-]*', value):
+        if not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]*', value):
             raise ValueError(f'Extension names are lowercase letters, digits, - and _, not {value!r}')
         if value in RESERVED_NAMES:
             raise ValueError(f'{value!r} is reserved')
