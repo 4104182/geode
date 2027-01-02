@@ -652,6 +652,7 @@ const ANSI_BG_COLORS = {
  */
 function ansiToHtml(text) {
     const fragment = document.createDocumentFragment();
+    if (typeof text !== 'string') return fragment;
     // Regex matches ESC[ ... m sequences
     const ansiRegex = /\x1b\[([0-9;]*)m/g;
 
