@@ -20,7 +20,7 @@ class ManagedAPIClient:
                 "client_id": CLIENT_ID,
                 "client_secret": CLIENT_SECRET}
 
-        async with httpx.AsyncClient() as http:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, read=30.0)) as http:
             resp = await http.post(TOKEN_URL, data=data)
             resp.raise_for_status()
             payload = resp.json()
@@ -29,7 +29,8 @@ class ManagedAPIClient:
         scoped.expires_at = time.time() + payload.get("expires_in", 3600)
         scoped.client = AuthenticatedClient(
             base_url="http://nexuscore:8000/api",
-            token=payload["access_token"]
+            token=payload["access_token"],
+            timeout=httpx.Timeout(30.0),
         )
         self._token = scoped
         return scoped
