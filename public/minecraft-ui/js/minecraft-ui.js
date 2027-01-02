@@ -125,8 +125,8 @@ function setupEventListeners() {
     
     // Command input
     elements.sendCommandBtn.addEventListener('click', sendCommand);
-    elements.commandInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') sendCommand();
+    elements.commandInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) sendCommand();
     });
     
     // Logs
