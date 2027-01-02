@@ -67,7 +67,7 @@ class GcloudService(CloudService):
         if (
             not isinstance(cloud_backup_name, str)
             or not cloud_backup_name.strip()
-            or "\x00" in cloud_backup_name
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in cloud_backup_name)
             or cloud_backup_name.rstrip().endswith("/")
             or PurePosixPath(cloud_backup_name).is_absolute()
             or PureWindowsPath(cloud_backup_name).is_absolute()
