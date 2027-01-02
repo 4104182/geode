@@ -31,7 +31,7 @@ class GcloudService(CloudService):
         if (
             not isinstance(cloud_dest_path, str)
             or not cloud_dest_path.strip()
-            or "\x00" in cloud_dest_path
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in cloud_dest_path)
             or cloud_dest_path.rstrip().endswith("/")
         ):
             raise ValueError(f"Invalid cloud destination path: {cloud_dest_path!r}")
