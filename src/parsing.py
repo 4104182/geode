@@ -42,6 +42,8 @@ def parse_line(parsers: list[EventParser], line: str, status: str | None = None)
     if not isinstance(line, str):
         return None
     for event in parsers:
+        if event is None:
+            continue
         if event.statuses is not None and status not in event.statuses:
             continue
 
