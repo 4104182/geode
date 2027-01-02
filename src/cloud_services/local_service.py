@@ -88,7 +88,11 @@ class LocalService(CloudService):
 
         for i in list(backup_path.glob(glob_filter)):
             try:
-                if i.is_symlink() or not i.is_file():
+                if (
+                    i.is_symlink()
+                    or not i.is_file()
+                    or any(ord(ch) < 32 or ord(ch) == 127 for ch in str(i))
+                ):
                     continue
                 resolved = i.resolve()
                 if not resolved.is_relative_to(backup_root):
