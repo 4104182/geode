@@ -41,7 +41,10 @@ class GcloudService(CloudService):
             or "\x00" in str(backup_path)
         ):
             raise ValueError(f"Invalid backup source path: {backup_path!r}")
-        if not Path(backup_path).is_file():
+        source_path = Path(backup_path)
+        if source_path.is_symlink():
+            raise ValueError(f"Symlink backup file is not allowed: {backup_path}")
+        if not source_path.is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
