@@ -72,6 +72,8 @@ class GcloudService(CloudService):
         :param glob_filter: The glob filter to apply to the list of blobs
         """
         bucket_name = _validate_bucket_name(bucket_name)
+        if not isinstance(glob_filter, str) or not glob_filter.strip() or "\x00" in glob_filter:
+            raise ValueError(f"Invalid glob filter: {glob_filter!r}")
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
         blobs: Iterator[storage.Blob] = bucket.list_blobs(match_glob=glob_filter)
