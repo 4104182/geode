@@ -13,7 +13,10 @@ os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", "../google-credentials.j
 def _validate_bucket_name(bucket_name: str) -> str:
     if not isinstance(bucket_name, str) or not bucket_name.strip() or "\x00" in bucket_name:
         raise ValueError(f"Invalid bucket name: {bucket_name!r}")
-    return bucket_name.strip()
+    cleaned = bucket_name.strip()
+    if cleaned in (".", "..") or "/" in cleaned or "\\" in cleaned:
+        raise ValueError(f"Invalid bucket name: {bucket_name!r}")
+    return cleaned
 
 
 class GcloudService(CloudService):
