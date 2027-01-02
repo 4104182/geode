@@ -57,6 +57,8 @@ let logEventSource = null;
 let logReconnectTimer = null;
 let updateInterval = null;
 let backupInterval = null;
+let initialTasksTimer = null;
+let initialBackupsTimer = null;
 
 // Initialize the application
 function init() {
@@ -67,11 +69,21 @@ function init() {
     fetchServerInfo();
     
     // Stagger the initial fetches
-    setTimeout(() => {
+    if (initialTasksTimer) {
+        clearTimeout(initialTasksTimer);
+        initialTasksTimer = null;
+    }
+    if (initialBackupsTimer) {
+        clearTimeout(initialBackupsTimer);
+        initialBackupsTimer = null;
+    }
+    initialTasksTimer = setTimeout(() => {
+        initialTasksTimer = null;
         fetchTasks();
     }, 500);
     
-    setTimeout(() => {
+    initialBackupsTimer = setTimeout(() => {
+        initialBackupsTimer = null;
         fetchBackups();
     }, 1000);
     
@@ -93,6 +105,14 @@ function init() {
 }
 
 function cleanupResources() {
+    if (initialTasksTimer) {
+        clearTimeout(initialTasksTimer);
+        initialTasksTimer = null;
+    }
+    if (initialBackupsTimer) {
+        clearTimeout(initialBackupsTimer);
+        initialBackupsTimer = null;
+    }
     if (logReconnectTimer) {
         clearTimeout(logReconnectTimer);
         logReconnectTimer = null;
