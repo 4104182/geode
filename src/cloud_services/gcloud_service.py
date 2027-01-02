@@ -38,7 +38,9 @@ class GcloudService(CloudService):
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
         blob = bucket.blob(cloud_backup_name)
-        blob.download_to_filename(local_dest_path)
+        dest_path = Path(local_dest_path)
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        blob.download_to_filename(dest_path)
 
     def list_backups(self, bucket_name: str, glob_filter: str = '**/**/*.zip') -> BackupsList:
         """
