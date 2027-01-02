@@ -16,6 +16,12 @@ def _resolve_backup_path(raw_path: str) -> Path:
         raise ValueError(f"Absolute backup path is not allowed: {raw_path}")
 
     backup_root = Path("../server/backups").resolve()
+    prefix = "../server/backups/"
+    if raw_path.startswith(prefix):
+        resolved = resolve_within(backup_root, raw_path[len(prefix):])
+        if resolved == backup_root:
+            raise ValueError(f"Backup path must reference a file inside backups directory: {raw_path}")
+        return resolved
     candidate = Path(raw_path).resolve()
     if candidate.is_relative_to(backup_root) and candidate != backup_root:
         return candidate
