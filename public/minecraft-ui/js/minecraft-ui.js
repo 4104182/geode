@@ -98,7 +98,9 @@ function cleanupResources() {
         logReconnectTimer = null;
     }
     if (logEventSource) {
-        logEventSource.close();
+        if (typeof logEventSource.close === 'function') {
+            logEventSource.close();
+        }
         logEventSource = null;
     }
     if (updateInterval) {
@@ -109,7 +111,7 @@ function cleanupResources() {
         clearInterval(backupInterval);
         backupInterval = null;
     }
-    if (window.uptimeInterval) {
+    if (typeof window !== 'undefined' && window.uptimeInterval) {
         clearInterval(window.uptimeInterval);
         window.uptimeInterval = null;
     }
