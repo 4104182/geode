@@ -684,8 +684,22 @@ function ansiToHtml(text) {
         // Parse the codes (e.g. "1;32" → [1, 32])
         const codes = match[1] === '' ? [0] : match[1].split(';').map(Number);
 
-        for (const code of codes) {
-            if (code === 0) {
+        for (let i = 0; i < codes.length; i++) {
+            const code = codes[i];
+            if ((code === 38 || code === 48) && codes[i + 1] === 5 && codes[i + 2] !== undefined) {
+                // 256-color: ESC[38;5;<n>m and ESC[48;5;<n>m
+                const prop = code === 38 ? 'color' : 'background';
+                currentStyles = currentStyles.filter(s => !s.startsWith(prop));
+                currentStyles.push(`${prop}:${ansi256ToHex(codes[i + 2])}`);
+                i += 2;
+            } else if ((code === 38 || code === 48) && codes[i + 1] === 2 && i + 4 < codes.length) {
+                // Truecolor: ESC[38;2;<r>;<g>;<b>m and ESC[48;2;<r>;<g>;<b>m
+                const prop = code === 38 ? 'color' : 'background';
+                const clamp = v => Math.max(0, Math.min(255, Math.trunc(Number.isFinite(v) ? v : 0)));
+                currentStyles = currentStyles.filter(s => !s.startsWith(prop));
+                currentStyles.push(`${prop}:rgb(${clamp(codes[i + 2])},${clamp(codes[i + 3])},${clamp(codes[i + 4])})`);
+                i += 4;
+            } else if (code === 0) {
                 // Reset all
                 currentStyles = [];
                 bold = dim = italic = underline = false;
@@ -711,24 +725,6 @@ function ansiToHtml(text) {
                 currentStyles = currentStyles.filter(s => !s.startsWith('background'));
                 currentStyles.push(ANSI_BG_COLORS[code]);
             }
-            // 256-color and truecolor (38;5;n / 38;2;r;g;b) are handled below
-        }
-
-        // Handle 256-color: ESC[38;5;<n>m and ESC[48;5;<n>m
-        if (codes[0] === 38 && codes[1] === 5 && codes[2] !== undefined) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('color'));
-            currentStyles.push(`color:${ansi256ToHex(codes[2])}`);
-        } else if (codes[0] === 48 && codes[1] === 5 && codes[2] !== undefined) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('background'));
-            currentStyles.push(`background:${ansi256ToHex(codes[2])}`);
-        }
-        // Handle truecolor: ESC[38;2;<r>;<g>;<b>m
-        else if (codes[0] === 38 && codes[1] === 2 && codes.length >= 5) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('color'));
-            currentStyles.push(`color:rgb(${codes[2]},${codes[3]},${codes[4]})`);
-        } else if (codes[0] === 48 && codes[1] === 2 && codes.length >= 5) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('background'));
-            currentStyles.push(`background:rgb(${codes[2]},${codes[3]},${codes[4]})`);
         }
     }
 
