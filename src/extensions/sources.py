@@ -2,6 +2,7 @@
 Where extensions come from: a PyPI package, or an asset of a GitHub release matched by a file name pattern.
 """
 import fnmatch
+import json
 import os
 import time
 from dataclasses import dataclass
@@ -47,6 +48,10 @@ def tag_version(tag: str) -> str:
 _cache: dict[str, tuple[float, object]] = {}
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 async def _get_json(url: str):
     cached = _cache.get(url)
     if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
@@ -59,7 +64,7 @@ async def _get_json(url: str):
     async with httpx.AsyncClient(follow_redirects=True) as client:
         response = await client.get(url, headers=headers, timeout=30)
         response.raise_for_status()
-        data = response.json()
+        data = json.loads(response.content, parse_constant=_reject_json_constant)
 
     _cache[url] = (time.monotonic(), data)
     return data
