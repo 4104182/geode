@@ -71,6 +71,7 @@ async def get_map(request: Request, layer: str, zoomlevel: int, x: int, z: int):
     summary="Initiate a map render"
 )
 async def initiate_map_render(request, geode: Geode):
+    geode.ensure_not_updating()
     await geode.initiate_save('map_update')
 
     return sanic.empty(status=201)
