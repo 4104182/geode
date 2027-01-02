@@ -55,11 +55,12 @@ class GcloudService(CloudService):
         for blob in blobs:
             if blob.name.endswith('/'):
                 continue
+            normalized = blob.name.lstrip('/')
             backups.append(Backup(
-                name=blob.name.rsplit('/')[-1],
+                name=normalized.rsplit('/')[-1],
                 timestamp=blob.time_created,
                 size_bytes=blob.size,
-                type=blob.name.split('/', 1)[0] if '/' in blob.name else 'unknown',
+                type=normalized.split('/', 1)[0] if '/' in normalized else 'unknown',
                 full_path=blob.name,
             ))
         return BackupsList(root=backups)
