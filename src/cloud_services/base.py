@@ -22,10 +22,18 @@ class CloudService(ABC):
         pass
 
 
+SUPPORTED_CLOUD_SERVICES = {
+    "local": ("src.cloud_services.local_service", "LocalService"),
+    "gcloud": ("src.cloud_services.gcloud_service", "GcloudService"),
+}
+
+
 def get_cloud_service() -> CloudService:
-    provider = os.environ.get("CLOUD_SERVICE", "local")  # default local
-    module_name = f"src.cloud_services.{provider}_service"
-    class_name = f"{provider.capitalize()}Service"
+    provider = os.environ.get("CLOUD_SERVICE", "local").strip().lower()  # default local
+    target = SUPPORTED_CLOUD_SERVICES.get(provider)
+    if target is None:
+        raise ValueError(f"Unsupported CLOUD_SERVICE provider: {provider!r}")
+    module_name, class_name = target
 
     module = importlib.import_module(module_name)
     cloud_service_class = getattr(module, class_name)
