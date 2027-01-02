@@ -2,6 +2,8 @@ import asyncio.subprocess
 import asyncio
 import json
 import os
+from pathlib import Path
+import stat
 import platform
 import signal
 import time
@@ -30,6 +32,19 @@ from pyventus.events import EventLinker, AsyncIOEventEmitter
 
 from nexuscore.api.guilds import get_online_members_v1_guilds_me_online_get, create_connection_v1_guilds_me_connection_post
 from nexuscore.models import ConnectionIn, ConnectionInType, OnlineMember
+
+def _open_regular_binary(path: Path):
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise OSError(f"Refusing to read non-regular file: {path}")
+        return os.fdopen(fd, "rb")
+    except Exception:
+        os.close(fd)
+        raise
+
 
 class BedrockServer:
     __process: asyncio.subprocess.Process | None
@@ -134,7 +149,7 @@ class BedrockServer:
             await installation.ensure_unmined()
 
             prop_file = Properties()
-            with open(self.runtime.server_dir / 'server.properties', 'rb') as file:
+            with _open_regular_binary(self.runtime.server_dir / 'server.properties') as file:
                 prop_file.load(file)
             self.properties = prop_file.properties
             for prop, val in self.properties.items():
