@@ -59,7 +59,7 @@ class BackupHandler:
                     raise ValueError(f'Negative file length for {file_name}: {length}')
                 shutil.copyfile(file_path, target)
 
-                with open(target, 'a') as f:
+                with open(target, 'ab') as f:
                     f.truncate(length)
 
         return dst / 'worlds' / self.level_name
@@ -100,8 +100,9 @@ class BackupHandler:
 
         with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             for file_path in src.glob('**/*'):
-                if file_path.suffix != '.zip':
-                    zip_file.write(file_path, file_path.relative_to(src))
+                if file_path.is_symlink() or file_path.suffix == '.zip':
+                    continue
+                zip_file.write(file_path, file_path.relative_to(src))
 
         return destination
 
