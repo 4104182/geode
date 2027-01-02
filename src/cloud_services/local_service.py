@@ -46,6 +46,8 @@ class LocalService(CloudService):
         dest_path = _resolve_backup_path(cloud_dest_path)
         if not Path(backup_path).is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
+        if Path(backup_path).resolve() == dest_path.resolve():
+            return
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(backup_path, dest_path)
 
