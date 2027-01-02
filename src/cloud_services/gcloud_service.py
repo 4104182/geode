@@ -37,6 +37,13 @@ class GcloudService(CloudService):
         :param local_dest_path: The local path to the file to download
         :param cloud_backup_name: The storage path to the file in the bucket
         """
+        if (
+            not isinstance(cloud_backup_name, str)
+            or not cloud_backup_name.strip()
+            or "\x00" in cloud_backup_name
+            or cloud_backup_name.rstrip().endswith("/")
+        ):
+            raise ValueError(f"Invalid cloud backup name: {cloud_backup_name!r}")
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
         blob = bucket.blob(cloud_backup_name)
