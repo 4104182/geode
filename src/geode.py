@@ -117,7 +117,7 @@ class Geode:
         self.server.status = save_type
         try:
             await self.server.send_command('save hold')
-        except Exception:
+        except BaseException:
             self.server.status = previous_status
             raise
 
