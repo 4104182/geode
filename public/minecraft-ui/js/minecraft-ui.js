@@ -527,10 +527,13 @@ function updateBackupsUI(data) {
     let sortedBackups = [];
     try {
         if (backups && Array.isArray(backups) && backups.length > 0) {
-            sortedBackups = backups.slice().sort((a, b) => {
-                // Use timestamp instead of created_at
-                return new Date(b.timestamp || 0) - new Date(a.timestamp || 0);
-            });
+            const getTimestampMs = (item) => {
+                const ms = new Date(item.timestamp || 0).getTime();
+                return Number.isFinite(ms) ? ms : 0;
+            };
+            sortedBackups = backups
+                .filter(b => b && typeof b === 'object')
+                .sort((a, b) => getTimestampMs(b) - getTimestampMs(a));
         } else {
             console.warn('No valid backups array to sort');
         }
