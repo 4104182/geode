@@ -49,6 +49,13 @@ class GithubSource(BaseModel):
             raise ValueError(f'github must be owner/repo, not {value!r}')
         return value
 
+    @field_validator('asset')
+    @classmethod
+    def check_asset(cls, value: str) -> str:
+        if not value or not value.strip() or value in {'.', '..'} or '/' in value or '\\' in value or '\x00' in value:
+            raise ValueError(f'Invalid GitHub asset pattern: {value!r}')
+        return value
+
 
 class LoadCheck(BaseModel):
     """Log patterns (regular expressions) that tell whether an extension loaded, beyond Geode's own checks."""
