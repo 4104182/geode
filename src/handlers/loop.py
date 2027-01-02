@@ -56,36 +56,38 @@ class LoopHandler:
             logger.info(f"[Loops] Loading {bold_name} ({callback_name}) to loop every {interval} seconds. "
                         f"Repetitions: {repetitions if repetitions > 0 else 'Infinite'}")
 
-            if delay:
-                logger.info(f"[Loops] {bold_name} ({callback_name}) initial delay of {delay} seconds")
-                await asyncio.sleep(delay)
+            try:
+                if delay:
+                    logger.info(f"[Loops] {bold_name} ({callback_name}) initial delay of {delay} seconds")
+                    await asyncio.sleep(delay)
 
-            loop_i = 0
+                loop_i = 0
 
-            while repetitions == 0 or loop_i < repetitions:
-                try:
-                    logger.info(f"[Loops] Running {bold_name} ({loop_i})...")
-                    await callback(geode)
-                    loop_i += 1
-                    if repetitions == 0 or loop_i < repetitions:
-                        await asyncio.sleep(interval)
+                while repetitions == 0 or loop_i < repetitions:
+                    try:
+                        logger.info(f"[Loops] Running {bold_name} ({loop_i})...")
+                        await callback(geode)
+                        loop_i += 1
+                        if repetitions == 0 or loop_i < repetitions:
+                            await asyncio.sleep(interval)
 
-                except asyncio.CancelledError:
-                    logger.info(f"[Loops] {bold_name} has been canceled")
-                    raise
+                    except asyncio.CancelledError:
+                        logger.info(f"[Loops] {bold_name} has been canceled")
+                        raise
 
-                except Exception as e:
-                    if e.args:
-                        logger.error(f"[Loops] {e}. {Colors.GREY}Trying again in 30 seconds.{Colors.END}")
-                    else:
-                        logger.error(f"[Loops] There was an error executing {bold_name}. {Colors.GREY}Trying again in 30 seconds.{Colors.END}")
-                    await asyncio.sleep(30)
+                    except Exception as e:
+                        if e.args:
+                            logger.error(f"[Loops] {e}. {Colors.GREY}Trying again in 30 seconds.{Colors.END}")
+                        else:
+                            logger.error(f"[Loops] There was an error executing {bold_name}. {Colors.GREY}Trying again in 30 seconds.{Colors.END}")
+                        await asyncio.sleep(30)
 
-            logger.info(f"[Loops] Finished Running {bold_name}. Maximum Repetitions: {repetitions}, Current Repetitions: {loop_i}")
-            current = asyncio.current_task()
-            entry = self.__loops.get(name)
-            if entry is not None and entry.task is current:
-                del self.__loops[name]
+                logger.info(f"[Loops] Finished Running {bold_name}. Maximum Repetitions: {repetitions}, Current Repetitions: {loop_i}")
+            finally:
+                current = asyncio.current_task()
+                entry = self.__loops.get(name)
+                if entry is not None and entry.task is current:
+                    del self.__loops[name]
 
         prev = self.__loops.get(name)
         if prev is not None and prev.task is not None and not prev.task.done():
