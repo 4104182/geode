@@ -25,6 +25,13 @@ class PypiSource(BaseModel):
 
     pypi: str  # Package name, e.g. endstone-endweave
 
+    @field_validator('pypi')
+    @classmethod
+    def check_pypi(cls, value: str) -> str:
+        if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?', value):
+            raise ValueError(f'Invalid PyPI package name: {value!r}')
+        return value
+
 
 class GithubSource(BaseModel):
     model_config = ConfigDict(extra='forbid')
