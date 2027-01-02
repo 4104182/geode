@@ -782,8 +782,8 @@ function appendLogLine(text) {
 
     // Limit log lines to last 1000
     const maxLogLines = 1000;
-    while (elements.logContainer.childElementCount > maxLogLines) {
-        elements.logContainer.removeChild(elements.logContainer.firstChild);
+    while (elements.logContainer.childElementCount > maxLogLines && elements.logContainer.firstElementChild) {
+        elements.logContainer.removeChild(elements.logContainer.firstElementChild);
     }
 }
 
