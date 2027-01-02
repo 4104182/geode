@@ -15,7 +15,7 @@ def events(log: str, runtime=None) -> list[tuple[str, tuple]]:
     parsers = default_parsers()
     status = 'stopped'
     found = []
-    for raw in (FIXTURES / log).read_text().splitlines():
+    for raw in (FIXTURES / log).read_text(encoding='utf-8').splitlines():
         line = runtime.message(raw)
         if line.startswith('Saving'):
             status = 'backup'
