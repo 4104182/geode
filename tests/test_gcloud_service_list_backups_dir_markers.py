@@ -1,0 +1,68 @@
+import importlib
+import sys
+import types
+import unittest
+from datetime import datetime, timezone
+
+
+def _load_gcloud_service(fake_blobs):
+    stubs = {}
+
+    def ensure(name, **attrs):
+        mod = types.ModuleType(name)
+        for k, v in attrs.items():
+            setattr(mod, k, v)
+        stubs[name] = mod
+        return mod
+
+    class _FakeBucket:
+        def list_blobs(self, match_glob=None):
+            return iter(fake_blobs)
+
+    class _FakeClient:
+        def get_bucket(self, bucket_name):
+            return _FakeBucket()
+
+    class _FakeBackup:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    class _FakeBackupsList:
+        def __init__(self, root):
+            self.root = root
+
+    ensure('google')
+    ensure('google.cloud')
+    ensure('google.cloud.storage', Client=_FakeClient, Blob=object)
+    ensure('src.cloud_services.base', CloudService=object)
+    ensure('src.models')
+    ensure('src.models.backups', Backup=_FakeBackup, BackupsList=_FakeBackupsList)
+
+    saved = {k: sys.modules.get(k) for k in stubs}
+    saved['src.cloud_services.gcloud_service'] = sys.modules.get('src.cloud_services.gcloud_service')
+    try:
+        sys.modules.update(stubs)
+        sys.modules.pop('src.cloud_services.gcloud_service', None)
+        return importlib.import_module('src.cloud_services.gcloud_service')
+    finally:
+        for k, prev in saved.items():
+            if prev is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = prev
+
+
+class GcloudServiceListBackupsDirMarkersTest(unittest.TestCase):
+    def test_skips_directory_marker_blobs_ending_with_slash(self):
+        now = datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc)
+        blobs = [
+            types.SimpleNamespace(name='hourly/', time_created=now, size=0),
+            types.SimpleNamespace(name='hourly/world.zip', time_created=now, size=1024),
+        ]
+        mod = _load_gcloud_service(blobs)
+        result = mod.GcloudService().list_backups('my-bucket', glob_filter='**/*')
+        self.assertEqual([item.name for item in result.root], ['world.zip'])
+
+
+if __name__ == '__main__':
+    unittest.main()
