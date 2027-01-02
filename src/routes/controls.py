@@ -5,6 +5,7 @@ from pathlib import Path
 
 import sanic
 from sanic import Request, Blueprint
+from sanic.exceptions import SanicException
 
 from sanic_ext import validate, openapi
 from sanic_ext.extensions.openapi.definitions import RequestBody, Response
@@ -65,7 +66,15 @@ async def restart(request, geode: Geode):
 )
 @validate(json=Command)
 async def send_command(request, geode: Geode, body: Command):
-    await geode.server.send_command(body.command)
+    if (
+        not isinstance(body.command, str)
+        or not body.command.strip()
+        or '\n' in body.command
+        or '\r' in body.command
+        or '\x00' in body.command
+    ):
+        raise SanicException('Command must be a non-empty single-line string.', status_code=400)
+    await geode.server.send_command(body.command.strip())
 
     return sanic.empty(status=201)
 
