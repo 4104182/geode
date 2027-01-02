@@ -436,6 +436,7 @@ function updateServerInfo(data) {
 
 // Update tasks list in the UI
 function updateTasksUI(data) {
+    if (!elements || !elements.tasksContainer) return;
     console.log('Tasks data:', data); // Debug log
     
     // Handle direct array response OR object with root property
