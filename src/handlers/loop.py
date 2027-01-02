@@ -41,7 +41,7 @@ class LoopHandler:
             raise ValueError(f"interval must be > 0, got {interval}")
         if isinstance(delay, bool) or not math.isfinite(delay) or delay < 0:
             raise ValueError(f"delay must be >= 0, got {delay}")
-        if isinstance(repetitions, bool) or not math.isfinite(repetitions) or repetitions < 0:
+        if isinstance(repetitions, bool) or not isinstance(repetitions, int) or repetitions < 0:
             raise ValueError(f"repetitions must be >= 0, got {repetitions}")
 
         callback_name = getattr(callback, '__name__', None) or type(callback).__name__
