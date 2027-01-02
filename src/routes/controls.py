@@ -1,4 +1,6 @@
 import asyncio.tasks
+import os
+import stat
 from pathlib import Path
 
 import sanic
@@ -72,6 +74,22 @@ LOG_CHUNK_MAX_BYTES = 256 * 1024
 LOG_POLL_INTERVAL_SECONDS = 0.25
 
 
+def _open_regular_log_file(log_file: Path):
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    try:
+        fd = os.open(log_file, flags)
+    except OSError:
+        return None
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            os.close(fd)
+            return None
+        return os.fdopen(fd, 'rb')
+    except Exception:
+        os.close(fd)
+        return None
+
+
 @controls_blueprint.get('/logs')
 async def log_tail(request: Request, geode: Geode):
     response = await request.respond(content_type="text/event-stream")
@@ -79,10 +97,10 @@ async def log_tail(request: Request, geode: Geode):
     last_size = 0
 
     try:
-        if log_file.is_file():
-            with log_file.open('rb') as file:
-                file.seek(0, 2)
-                file_size = file.tell()
+        file = _open_regular_log_file(log_file)
+        if file is not None:
+            with file:
+                file_size = os.fstat(file.fileno()).st_size
                 start_offset = max(0, file_size - LOG_INITIAL_MAX_BYTES)
                 file.seek(start_offset)
                 raw = file.read(LOG_INITIAL_MAX_BYTES)
@@ -97,17 +115,20 @@ async def log_tail(request: Request, geode: Geode):
             and not request.transport.is_closing()
             and not request.app.ctx.preemption
         ):
-            if log_file.is_file():
-                current_size = log_file.stat().st_size
+            file = _open_regular_log_file(log_file)
+            if file is not None:
+                raw = b''
+                with file:
+                    current_size = os.fstat(file.fileno()).st_size
 
-                if current_size < last_size:
-                    last_size = 0
+                    if current_size < last_size:
+                        last_size = 0
 
-                if current_size > last_size:
-                    with log_file.open('rb') as file:
+                    if current_size > last_size:
                         file.seek(last_size)
                         raw = file.read(LOG_CHUNK_MAX_BYTES)
                         last_size = file.tell()
+                if raw:
                     new_content = raw.decode('utf-8', errors='replace')
                     if new_content:
                         for line in new_content.splitlines():
