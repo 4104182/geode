@@ -339,6 +339,7 @@ function setupLogStream() {
 
     // Listen for log events
     source.onmessage = (event) => {
+        if (logEventSource !== source) return;
         appendLogLine(event.data);
     };
 
