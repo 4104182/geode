@@ -25,6 +25,6 @@ async def list_extensions(request, geode: Geode):
         problems = await geode.server.extensions.load_problems(geode.server.startup_log)
     for extension in extensions['managed']:
         active = extension['state'] == 'installed' or extension['state'] == 'missing'
-        extension['load_problems'] = problems.get(extension['name'], []) if problems is not None and active else None
+        extension['load_problems'] = problems.get(extension['name'], []) if isinstance(problems, dict) and active else None
 
     return sanic.json(ExtensionList(**extensions).model_dump())
