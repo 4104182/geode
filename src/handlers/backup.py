@@ -85,14 +85,20 @@ class BackupHandler:
 
             extra_files = extra_files + server_files
 
+        def _ignore_symlinks(directory: str, names: list[str]) -> set[str]:
+            dir_path = Path(directory)
+            return {name for name in names if (dir_path / name).is_symlink()}
+
         for extra_file in extra_files:
+            if extra_file.is_symlink():
+                continue
             target = dst / extra_file.relative_to(self.server_path)
 
             if extra_file.exists() and extra_file.is_dir():
-                shutil.copytree(extra_file, target)
+                shutil.copytree(extra_file, target, ignore=_ignore_symlinks)
             elif extra_file.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(extra_file, target)
+                shutil.copy2(extra_file, target, follow_symlinks=False)
 
     def __zip_files(self, src: Path) -> Path:
         file_date = self.backup_date.strftime("%Y-%m-%d_%H-%M-%S")
