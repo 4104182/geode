@@ -34,6 +34,8 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
         file_type = stat.S_IFMT(mode)
         if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
             raise ValueError(f"Special file entry is not allowed in archive: {info.filename}")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in info.filename):
+            raise ValueError(f"Control character is not allowed in archive entry: {info.filename!r}")
         target = resolve_within(dest_resolved, info.filename)
         if target == dest_resolved:
             continue
