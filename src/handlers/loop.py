@@ -35,6 +35,13 @@ class LoopHandler:
         :param delay: (Optional) The delay in seconds before starting the loop for the first time
         :param repetitions: (Optional) How many times should the loop be repeated. Set to 0 for infinite
         """
+        if interval <= 0:
+            raise ValueError(f"interval must be > 0, got {interval}")
+        if delay < 0:
+            raise ValueError(f"delay must be >= 0, got {delay}")
+        if repetitions < 0:
+            raise ValueError(f"repetitions must be >= 0, got {repetitions}")
+
         async def task_function(geode):
             bold_name = f'{Colors.BOLD}{name}{Colors.END}'
 
@@ -52,7 +59,8 @@ class LoopHandler:
                     logger.info(f"[Loops] Running {bold_name} ({loop_i})...")
                     await callback(geode)
                     loop_i += 1
-                    await asyncio.sleep(interval)
+                    if repetitions == 0 or loop_i < repetitions:
+                        await asyncio.sleep(interval)
 
                 except asyncio.CancelledError:
                     logger.info(f"[Loops] {bold_name} has been canceled")
