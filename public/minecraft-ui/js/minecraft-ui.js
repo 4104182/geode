@@ -902,8 +902,11 @@ function updateUptime() {
             elements.uptime.textContent = `Uptime: ${padZero(hours)}:${padZero(minutes)}:${padZero(seconds)}`;
         } else if (window.serverStartTime) {
             // Backward compatibility with old code
-            const now = new Date();
-            const uptimeMs = now - window.serverStartTime;
+            const startMs = new Date(window.serverStartTime).getTime();
+            if (!Number.isFinite(startMs)) {
+                return;
+            }
+            const uptimeMs = Date.now() - startMs;
             
             const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
             const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
