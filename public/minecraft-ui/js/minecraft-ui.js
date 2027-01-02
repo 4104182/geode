@@ -838,6 +838,7 @@ function showToast(message, type = 'info') {
 
 // Remove a toast notification
 function removeToast(toast) {
+    if (!toast || !toast.classList) return;
     toast.classList.add('closing');
     setTimeout(() => {
         if (toast.parentNode) {
