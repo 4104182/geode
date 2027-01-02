@@ -761,6 +761,7 @@ function ansi256ToHex(n) {
 
 // Append a log line to the log container (with ANSI support)
 function appendLogLine(text) {
+    if (!elements || !elements.logContainer) return;
     const logLine = document.createElement('div');
     logLine.className = 'log-line';
 
