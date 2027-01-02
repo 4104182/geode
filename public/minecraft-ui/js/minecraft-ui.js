@@ -883,6 +883,7 @@ function padZero(num) {
 
 // Update uptime display
 function updateUptime() {
+    if (!elements || !elements.uptime) return;
     try {
         // Check if we have a valid server start timestamp
         if (window.serverStartTimestamp) {
