@@ -344,7 +344,9 @@ function setupLogStream() {
 
     source.onerror = () => {
         if (logEventSource !== source) return;
-        source.close();
+        if (typeof source.close === 'function') {
+            source.close();
+        }
         logEventSource = null;
         if (!logReconnectTimer) {
             logReconnectTimer = setTimeout(() => {
