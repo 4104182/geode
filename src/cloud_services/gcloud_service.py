@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..models.backups import Backup, BackupsList
 
-os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "../google-credentials.json"
+os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", "../google-credentials.json")
 
 class GcloudService(CloudService):
     service = "gcloud"
