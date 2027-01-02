@@ -60,7 +60,7 @@ class GcloudService(CloudService):
                 name=normalized.rsplit('/')[-1],
                 timestamp=blob.time_created,
                 size_bytes=blob.size,
-                type=normalized.split('/', 1)[0] if '/' in normalized else 'unknown',
+                type=(normalized.split('/', 1)[0].strip() if '/' in normalized else '') or 'unknown',
                 full_path=blob.name,
             ))
         return BackupsList(root=backups)
