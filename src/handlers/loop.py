@@ -39,8 +39,8 @@ class LoopHandler:
         """
         if not callable(callback):
             raise TypeError(f"callback must be callable, got {type(callback).__name__}")
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError(f"name must be a non-empty string, got {name!r}")
+        if not isinstance(name, str) or not name.strip() or "\x00" in name or "\n" in name or "\r" in name:
+            raise ValueError(f"name must be a non-empty single-line string, got {name!r}")
         if isinstance(interval, bool) or not isinstance(interval, (int, float)) or not math.isfinite(interval) or interval <= 0:
             raise ValueError(f"interval must be > 0, got {interval}")
         if isinstance(delay, bool) or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay < 0:
