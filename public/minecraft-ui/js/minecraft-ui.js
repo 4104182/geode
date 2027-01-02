@@ -569,6 +569,7 @@ function updateBackupsUI(data) {
     if (backupsList.childNodes.length > 0) {
         console.log(`Displaying ${backupsList.childNodes.length} backups`);
         requestAnimationFrame(() => {
+            if (!elements || !elements.backupsContainer) return;
             elements.backupsContainer.innerHTML = '';
             elements.backupsContainer.appendChild(backupsList);
         });
