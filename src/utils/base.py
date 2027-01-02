@@ -28,6 +28,9 @@ class BaseList(pydantic.RootModel[List[T]], Generic[T]):
     def __getitem__(self, item) -> T:
         return self.root[item]
 
+    def __len__(self) -> int:
+        return len(self.root)
+
     @classmethod
     def doc_schema(cls):
         return {'application/json': cls.model_json_schema(ref_template="#/components/schemas/{model}")}
