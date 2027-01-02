@@ -164,13 +164,13 @@ async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
         } catch (error) {
             console.warn(`Attempt ${attempt + 1}/${maxRetries} failed for ${url}:`, error);
             lastError = error;
-            
-            if (attempt < maxRetries - 1) {
-                // Wait before next retry
-                await new Promise(resolve => setTimeout(resolve, retryDelay));
-            }
         } finally {
             clearTimeout(timer);
+        }
+        
+        if (attempt < maxRetries - 1) {
+            // Wait before next retry
+            await new Promise(resolve => setTimeout(resolve, retryDelay));
         }
     }
     
