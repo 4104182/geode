@@ -52,7 +52,7 @@ class GithubSource(BaseModel):
     @field_validator('asset')
     @classmethod
     def check_asset(cls, value: str) -> str:
-        if not value or not value.strip() or value.strip() in {'.', '..'} or '/' in value or '\\' in value or '\x00' in value:
+        if not isinstance(value, str) or not value.strip() or value.strip() in {'.', '..'} or '/' in value or '\\' in value or '\x00' in value:
             raise ValueError(f'Invalid GitHub asset pattern: {value!r}')
         return value
 
