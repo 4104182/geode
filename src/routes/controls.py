@@ -105,6 +105,8 @@ async def log_tail(request: Request, geode: Geode):
                 file.seek(start_offset)
                 raw = file.read(LOG_INITIAL_MAX_BYTES)
                 last_size = file.tell()
+            if start_offset > 0 and b'\n' in raw:
+                raw = raw[raw.index(b'\n') + 1:]
             content = raw.decode('utf-8', errors='replace')
             if content:
                 for line in content.splitlines():
