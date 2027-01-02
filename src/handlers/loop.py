@@ -102,6 +102,8 @@ class LoopHandler:
             logger.info(f"[Loops] Starting loops...")
 
             for loop in self.__loops.values():
+                if loop.task is not None and not loop.task.done():
+                    loop.task.cancel()
                 loop.task = asyncio.create_task(loop.callback(geode), name=loop.name)
 
             self.running = True
