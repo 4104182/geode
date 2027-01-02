@@ -1,5 +1,6 @@
 import sanic
 from sanic import Blueprint
+from sanic.exceptions import SanicException
 from sanic_ext import openapi, validate
 from sanic_ext.extensions.openapi.definitions import RequestBody, Response
 
@@ -16,6 +17,8 @@ messages_blueprint = Blueprint('messages', '/messages')
 )
 @validate(json=Message)
 async def schedule_message(request, geode: Geode, body: Message):
+    if not isinstance(body.content, str) or not body.content.strip():
+        raise SanicException('Message content must be a non-empty string.', status_code=400)
     await geode.schedule_message(body)
 
     return sanic.empty(status=201)
