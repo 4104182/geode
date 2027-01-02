@@ -37,6 +37,12 @@ class LocalService(CloudService):
         :param backup_path: The local path to the file to upload
         :param cloud_dest_path: The storage path to the file in the bucket
         """
+        if (
+            not isinstance(backup_path, (str, Path))
+            or not str(backup_path).strip()
+            or "\x00" in str(backup_path)
+        ):
+            raise ValueError(f"Invalid backup source path: {backup_path!r}")
         dest_path = _resolve_backup_path(cloud_dest_path)
         if not Path(backup_path).is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
