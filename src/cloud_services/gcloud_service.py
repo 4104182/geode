@@ -69,6 +69,11 @@ class GcloudService(CloudService):
             or not cloud_backup_name.strip()
             or "\x00" in cloud_backup_name
             or cloud_backup_name.rstrip().endswith("/")
+            or PurePosixPath(cloud_backup_name).is_absolute()
+            or PureWindowsPath(cloud_backup_name).is_absolute()
+            or PureWindowsPath(cloud_backup_name).drive
+            or ".." in PurePosixPath(cloud_backup_name).parts
+            or ".." in PureWindowsPath(cloud_backup_name).parts
         ):
             raise ValueError(f"Invalid cloud backup name: {cloud_backup_name!r}")
         storage_client = storage.Client()
