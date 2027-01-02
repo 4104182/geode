@@ -10,6 +10,12 @@ from ..models.backups import Backup, BackupsList
 
 os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", "../google-credentials.json")
 
+def _validate_bucket_name(bucket_name: str) -> str:
+    if not isinstance(bucket_name, str) or not bucket_name.strip() or "\x00" in bucket_name:
+        raise ValueError(f"Invalid bucket name: {bucket_name!r}")
+    return bucket_name.strip()
+
+
 class GcloudService(CloudService):
     service = "gcloud"
 
@@ -21,6 +27,7 @@ class GcloudService(CloudService):
         :param backup_path: The local path to the file to upload
         :param cloud_dest_path: The storage path to the file in the bucket
         """
+        bucket_name = _validate_bucket_name(bucket_name)
         if (
             not isinstance(cloud_dest_path, str)
             or not cloud_dest_path.strip()
@@ -44,6 +51,7 @@ class GcloudService(CloudService):
         :param local_dest_path: The local path to the file to download
         :param cloud_backup_name: The storage path to the file in the bucket
         """
+        bucket_name = _validate_bucket_name(bucket_name)
         if (
             not isinstance(cloud_backup_name, str)
             or not cloud_backup_name.strip()
@@ -63,6 +71,7 @@ class GcloudService(CloudService):
         :param bucket_name: The name of the bucket to upload to
         :param glob_filter: The glob filter to apply to the list of blobs
         """
+        bucket_name = _validate_bucket_name(bucket_name)
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
         blobs: Iterator[storage.Blob] = bucket.list_blobs(match_glob=glob_filter)
