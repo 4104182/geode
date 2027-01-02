@@ -28,6 +28,8 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
 
     to_extract = []
     for info in zip_file.infolist():
+        if "\\" in info.filename:
+            raise ValueError(f"Backslash path separator is not allowed in archive: {info.filename}")
         mode = info.external_attr >> 16
         if stat.S_ISLNK(mode):
             raise ValueError(f"Symlink entry is not allowed in archive: {info.filename}")
