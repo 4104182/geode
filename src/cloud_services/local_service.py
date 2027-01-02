@@ -59,6 +59,8 @@ class LocalService(CloudService):
         backups = []
 
         for i in list(backup_path.glob(glob_filter)):
+            if i.is_symlink() or not i.is_file():
+                continue
             backups.append(Backup(
                 name=i.name,
                 type=str(i.parts[-2]),
