@@ -789,6 +789,7 @@ function appendLogLine(text) {
 
 // Clear all logs
 function clearLogs() {
+    if (!elements || !elements.logContainer) return;
     elements.logContainer.innerHTML = '';
 }
 
