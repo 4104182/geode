@@ -292,10 +292,24 @@ class BedrockServer:
         await RelayHandler.relay_preemption(await self.api.get())
 
         try:
-            for player in await self.online_players():
-                await self.send_command(f'kick "{player.whitelist}" by §l§uGeode§r due to server preemption')
+            online = await self.online_players()
         except Exception as e:
-            logger.error(f'Could not kick online players before preemption: {e}')
+            logger.error(f'Could not fetch online players before preemption: {e}')
+            online = []
+
+        for player in online:
+            player_name = player.whitelist
+            if (
+                not isinstance(player_name, str)
+                or not player_name.strip()
+                or any(ch in player_name for ch in ('"', '\\', '\r', '\n'))
+            ):
+                logger.warning(f'Skipping unsafe player name during preemption kick: {player_name!r}')
+                continue
+            try:
+                await self.send_command(f'kick "{player_name}" by §l§uGeode§r due to server preemption')
+            except Exception as e:
+                logger.error(f'Could not kick player {player_name!r} before preemption: {e}')
 
         await self.stop()
 
