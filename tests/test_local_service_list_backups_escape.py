@@ -66,6 +66,16 @@ class LocalServiceListBackupsEscapeTest(unittest.TestCase):
         names = [item.name for item in result.root]
         self.assertEqual(names, ["world.zip"])
 
+    def test_list_backups_skips_symlinked_parent_dir_with_explicit_glob(self):
+        outside_zip = self.outside / "secret.zip"
+        outside_zip.write_bytes(b"secret-zip")
+
+        link_dir = self.backup_root / "linked_outside"
+        link_dir.symlink_to(self.outside, target_is_directory=True)
+
+        result = self.service.list_backups("bucket", glob_filter="linked_outside/*.zip")
+        self.assertEqual(result.root, [])
+
 
 if __name__ == "__main__":
     unittest.main()
