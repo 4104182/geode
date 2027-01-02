@@ -30,6 +30,7 @@ def _load_controls_module():
             return lambda fn: fn
 
     ensure('sanic', Request=object, Blueprint=_DummyBlueprint, empty=lambda status=200: status)
+    ensure('sanic.exceptions', SanicException=Exception)
     ensure(
         'sanic_ext',
         validate=lambda **k: (lambda fn: fn),
