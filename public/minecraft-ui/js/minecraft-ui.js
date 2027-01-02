@@ -918,7 +918,9 @@ function updateUptime() {
 
 // Helper function to format dates
 function formatDate(dateString) {
+    if (!dateString) return 'Unknown date';
     const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return 'Invalid date';
     return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
 }
 
