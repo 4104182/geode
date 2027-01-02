@@ -6,6 +6,7 @@ from .base import CloudService
 from pathlib import Path
 
 from ..models.backups import Backup, BackupsList
+from ..utils.safety import resolve_within
 
 
 class LocalService(CloudService):
@@ -19,8 +20,9 @@ class LocalService(CloudService):
         :param backup_path: The local path to the file to upload
         :param cloud_dest_path: The storage path to the file in the bucket
         """
-        Path("../" + cloud_dest_path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(backup_path, f"../{cloud_dest_path}")
+        dest = resolve_within(Path(".."), cloud_dest_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(backup_path, dest)
 
     def download_backup(self, bucket_name: str, local_dest_path: Path, cloud_backup_name: str):
         """
@@ -30,8 +32,10 @@ class LocalService(CloudService):
         :param local_dest_path: The local path to the file to download
         :param cloud_backup_name: The storage path to the file in the bucket
         """
-        Path(f"../{local_dest_path}").parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(f"../{cloud_backup_name}", local_dest_path)
+        src = resolve_within(Path(".."), cloud_backup_name)
+        dest = Path(local_dest_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, dest)
 
     def list_backups(self, bucket_name: str, glob_filter: str = '**/**/*.zip') -> BackupsList:
         backup_path = Path('../server/backups')
