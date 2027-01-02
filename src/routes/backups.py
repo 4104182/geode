@@ -45,8 +45,9 @@ async def initiate_backup(request, geode: Geode):
 @validate(json=RestoreBackup)
 async def restore_backup(request, geode: Geode, body: RestoreBackup):
     geode.ensure_not_updating()
-    if not isinstance(body.full_path, str) or not body.full_path.strip() or '\x00' in body.full_path:
+    full_path = getattr(body, 'full_path', None)
+    if not isinstance(full_path, str) or not full_path.strip() or '\x00' in full_path:
         raise SanicException('Backup full_path must be a non-empty string.', status_code=400)
-    await geode.restore_backup(body.full_path.strip())
+    await geode.restore_backup(full_path.strip())
 
     return sanic.empty(status=201)
