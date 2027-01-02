@@ -51,6 +51,12 @@ class LocalService(CloudService):
         :param local_dest_path: The local path to the file to download
         :param cloud_backup_name: The storage path to the file in the bucket
         """
+        if (
+            not isinstance(local_dest_path, (str, Path))
+            or not str(local_dest_path).strip()
+            or "\x00" in str(local_dest_path)
+        ):
+            raise ValueError(f"Invalid local destination path: {local_dest_path!r}")
         src_path = _resolve_backup_path(cloud_backup_name)
         if not src_path.is_file():
             raise FileNotFoundError(f"Backup file not found: {cloud_backup_name}")
