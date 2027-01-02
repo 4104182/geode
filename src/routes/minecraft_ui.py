@@ -85,7 +85,7 @@ async def serve_logo(request):
     """Serve the Geode logo."""
     logo_path = os.path.join(PUBLIC_DIR, 'geode_logo.png')
     
-    if not os.path.exists(logo_path) or not os.path.isfile(logo_path):
+    if os.path.islink(logo_path) or not os.path.isfile(logo_path):
         raise NotFound("Logo file not found")
     
     return await response.file(logo_path)
