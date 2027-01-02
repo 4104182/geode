@@ -1,3 +1,5 @@
+from pathlib import PurePosixPath, PureWindowsPath
+
 import sanic
 from sanic import Blueprint
 from sanic.exceptions import SanicException
@@ -47,6 +49,17 @@ async def restore_backup(request, geode: Geode, body: RestoreBackup):
     geode.ensure_not_updating()
     if not isinstance(body.full_path, str) or not body.full_path.strip() or '\x00' in body.full_path:
         raise SanicException('Backup full_path must be a non-empty string.', status_code=400)
-    await geode.restore_backup(body.full_path.strip())
+    full_path = body.full_path.strip()
+    posix_path = PurePosixPath(full_path)
+    win_path = PureWindowsPath(full_path)
+    if (
+        posix_path.is_absolute()
+        or win_path.is_absolute()
+        or win_path.drive
+        or '..' in posix_path.parts
+        or '..' in win_path.parts
+    ):
+        raise SanicException('Backup full_path must be a relative path without parent traversal.', status_code=400)
+    await geode.restore_backup(full_path)
 
     return sanic.empty(status=201)
