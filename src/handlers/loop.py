@@ -37,6 +37,8 @@ class LoopHandler:
         :param delay: (Optional) The delay in seconds before starting the loop for the first time
         :param repetitions: (Optional) How many times should the loop be repeated. Set to 0 for infinite
         """
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"name must be a non-empty string, got {name!r}")
         if isinstance(interval, bool) or not math.isfinite(interval) or interval <= 0:
             raise ValueError(f"interval must be > 0, got {interval}")
         if isinstance(delay, bool) or not math.isfinite(delay) or delay < 0:
