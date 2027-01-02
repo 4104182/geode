@@ -44,7 +44,10 @@ class LocalService(CloudService):
         ):
             raise ValueError(f"Invalid backup source path: {backup_path!r}")
         dest_path = _resolve_backup_path(cloud_dest_path)
-        if not Path(backup_path).is_file():
+        source_path = Path(backup_path)
+        if source_path.is_symlink():
+            raise ValueError(f"Symlink backup file is not allowed: {backup_path}")
+        if not source_path.is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(backup_path, dest_path)
