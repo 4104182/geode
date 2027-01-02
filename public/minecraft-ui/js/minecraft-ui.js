@@ -117,33 +117,40 @@ function cleanupResources() {
 
 // Setup event listeners for UI interactions
 function setupEventListeners() {
+    if (!elements) return;
+    const on = (el, event, handler) => {
+        if (el) el.addEventListener(event, handler);
+    };
+
     // Control buttons
-    elements.startBtn.addEventListener('click', () => handleControlAction('start', 'Start the server'));
-    elements.stopBtn.addEventListener('click', () => handleControlAction('stop', 'Stop the server'));
-    elements.restartBtn.addEventListener('click', () => handleControlAction('restart', 'Restart the server'));
-    elements.killBtn.addEventListener('click', () => handleControlAction('kill', 'Force kill the server'));
+    on(elements.startBtn, 'click', () => handleControlAction('start', 'Start the server'));
+    on(elements.stopBtn, 'click', () => handleControlAction('stop', 'Stop the server'));
+    on(elements.restartBtn, 'click', () => handleControlAction('restart', 'Restart the server'));
+    on(elements.killBtn, 'click', () => handleControlAction('kill', 'Force kill the server'));
     
     // Command input
-    elements.sendCommandBtn.addEventListener('click', sendCommand);
-    elements.commandInput.addEventListener('keypress', (e) => {
+    on(elements.sendCommandBtn, 'click', sendCommand);
+    on(elements.commandInput, 'keypress', (e) => {
         if (e.key === 'Enter') sendCommand();
     });
     
     // Logs
-    elements.clearLogsBtn.addEventListener('click', clearLogs);
+    on(elements.clearLogsBtn, 'click', clearLogs);
     
     // Tasks
-    elements.refreshTasksBtn.addEventListener('click', fetchTasks);
+    on(elements.refreshTasksBtn, 'click', fetchTasks);
     
     // Backups
-    elements.createBackupBtn.addEventListener('click', createBackup);
+    on(elements.createBackupBtn, 'click', createBackup);
     
     // Modal
-    elements.closeBtn.addEventListener('click', closeModal);
-    elements.modalCancel.addEventListener('click', closeModal);
-    window.addEventListener('click', (e) => {
-        if (e.target === elements.modal) closeModal();
-    });
+    on(elements.closeBtn, 'click', closeModal);
+    on(elements.modalCancel, 'click', closeModal);
+    if (elements.modal) {
+        window.addEventListener('click', (e) => {
+            if (e.target === elements.modal) closeModal();
+        });
+    }
 }
 
 // API Interactions
