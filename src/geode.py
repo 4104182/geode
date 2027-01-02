@@ -129,6 +129,8 @@ class Geode:
         await self.initiate_save('backup')
 
         while self.server.status != 'started':
+            if self.server.status == 'stopped':
+                raise RuntimeError('Server stopped before pre-restore backup completed')
             await asyncio.sleep(1)
 
         logger.info('Backup complete. Stopping server...')
