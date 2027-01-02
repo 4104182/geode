@@ -135,4 +135,5 @@ def server_settings(config) -> ServerSettings:
     """
     The `server:` section of the config, validated. A typo in a key or the runtime name fails loudly.
     """
-    return ServerSettings.model_validate(config.get('server') or {})
+    raw = config.get('server')
+    return ServerSettings.model_validate({} if raw is None else raw)
