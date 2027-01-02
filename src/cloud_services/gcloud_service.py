@@ -55,7 +55,7 @@ class GcloudService(CloudService):
         for blob in blobs:
             if not blob.name or not blob.name.strip() or blob.name.rstrip().endswith('/'):
                 continue
-            normalized = blob.name.lstrip('/')
+            normalized = blob.name.strip().lstrip('/')
             backups.append(Backup(
                 name=normalized.rsplit('/')[-1],
                 timestamp=blob.time_created,
