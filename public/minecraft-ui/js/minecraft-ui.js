@@ -333,8 +333,19 @@ function setupLogStream() {
         logEventSource = null;
     }
 
+    if (typeof EventSource !== 'function') {
+        console.warn('EventSource is not available; log streaming disabled');
+        return;
+    }
+
     // Create a new event source connection
-    const source = new EventSource(`${API_BASE_URL}controls/logs`);
+    let source;
+    try {
+        source = new EventSource(`${API_BASE_URL}controls/logs`);
+    } catch (error) {
+        console.error('Error initializing log stream:', error);
+        return;
+    }
     logEventSource = source;
 
     // Listen for log events
