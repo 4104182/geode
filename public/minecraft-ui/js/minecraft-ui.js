@@ -724,11 +724,17 @@ function ansiToHtml(text) {
         }
         // Handle truecolor: ESC[38;2;<r>;<g>;<b>m
         else if (codes[0] === 38 && codes[1] === 2 && codes.length >= 5) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('color'));
-            currentStyles.push(`color:rgb(${codes[2]},${codes[3]},${codes[4]})`);
+            const [r, g, b] = [codes[2], codes[3], codes[4]];
+            if ([r, g, b].every(c => Number.isInteger(c) && c >= 0 && c <= 255)) {
+                currentStyles = currentStyles.filter(s => !s.startsWith('color'));
+                currentStyles.push(`color:rgb(${r},${g},${b})`);
+            }
         } else if (codes[0] === 48 && codes[1] === 2 && codes.length >= 5) {
-            currentStyles = currentStyles.filter(s => !s.startsWith('background'));
-            currentStyles.push(`background:rgb(${codes[2]},${codes[3]},${codes[4]})`);
+            const [r, g, b] = [codes[2], codes[3], codes[4]];
+            if ([r, g, b].every(c => Number.isInteger(c) && c >= 0 && c <= 255)) {
+                currentStyles = currentStyles.filter(s => !s.startsWith('background'));
+                currentStyles.push(`background:rgb(${r},${g},${b})`);
+            }
         }
     }
 
