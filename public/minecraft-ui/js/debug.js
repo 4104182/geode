@@ -2,9 +2,22 @@
  * Debug script to test API responses
  */
 
+async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status} for ${url}`);
+        }
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 // Make a test request to the tasks endpoint
-fetch('/info/tasks')
-    .then(response => response.json())
+fetchJsonWithTimeout('/info/tasks')
     .then(data => {
         console.log('Tasks API Response:', data);
         // Check structure
@@ -17,8 +30,7 @@ fetch('/info/tasks')
     .catch(error => console.error('Error fetching tasks:', error));
 
 // Make a test request to the backups endpoint
-fetch('/backups/')
-    .then(response => response.json())
+fetchJsonWithTimeout('/backups/')
     .then(data => {
         console.log('Backups API Response:', data);
         // Check structure
@@ -31,8 +43,7 @@ fetch('/backups/')
     .catch(error => console.error('Error fetching backups:', error));
 
 // Make a test request to the info endpoint
-fetch('/info/')
-    .then(response => response.json())
+fetchJsonWithTimeout('/info/')
     .then(data => {
         console.log('Info API Response:', data);
         // Check server_start and status
@@ -40,7 +51,7 @@ fetch('/info/')
         console.log('Server start time:', data.server_start);
         console.log('Geode version:', data.geode_version);
         console.log('Minecraft version:', data.minecraft_version);
-        
+
         // Try parsing the date
         if (data.server_start) {
             try {
