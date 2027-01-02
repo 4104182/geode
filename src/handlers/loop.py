@@ -23,6 +23,7 @@ class LoopHandler:
         """
         def decorator(func):
             self.add_loop(func, name, interval, delay)
+            return func
 
         return decorator
 
