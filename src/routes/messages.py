@@ -31,8 +31,12 @@ async def schedule_message(request, geode: Geode, body: Message):
 )
 @validate(json=DiscordMessage)
 async def discord_message(request, geode: Geode, body: DiscordMessage):
-    if not isinstance(body.content, str) or not body.content.strip():
-        raise SanicException('Message content must be a non-empty string.', status_code=400)
+    if (
+        not isinstance(body.content, str)
+        or not body.content.strip()
+        or any((ord(ch) < 32 and ch not in ('\n', '\r', '\t')) or ord(ch) == 127 for ch in body.content)
+    ):
+        raise SanicException('Message content must be a non-empty string without control characters.', status_code=400)
     if (
         not isinstance(body.sender, str)
         or not body.sender.strip()
