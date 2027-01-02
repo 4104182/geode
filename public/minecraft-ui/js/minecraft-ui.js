@@ -414,10 +414,20 @@ function updateServerInfo(data) {
                 }
             } else {
                 console.error('Invalid server start time:', serverStart);
+                window.serverStartTimestamp = null;
+                if (window.uptimeInterval) {
+                    clearInterval(window.uptimeInterval);
+                    window.uptimeInterval = null;
+                }
                 elements.uptime.textContent = 'Uptime: Invalid date';
             }
         } catch (e) {
             console.error('Error parsing server start time:', e);
+            window.serverStartTimestamp = null;
+            if (window.uptimeInterval) {
+                clearInterval(window.uptimeInterval);
+                window.uptimeInterval = null;
+            }
             elements.uptime.textContent = 'Uptime: Parse error';
         }
     } else {
