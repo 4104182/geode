@@ -363,25 +363,30 @@ function updateServerInfo(data) {
         console.error('Invalid server info payload:', data);
         return;
     }
+    if (!elements) return;
     // Update server status
     serverStatus = typeof data.status === 'string' ? data.status : 'unknown';
-    elements.statusText.textContent = capitalizeFirstLetter(serverStatus);
+    if (elements.statusText) {
+        elements.statusText.textContent = capitalizeFirstLetter(serverStatus);
+    }
     
 // Update status indicator
-    elements.statusDot.className = 'status-dot';
-    if (serverStatus === 'started' || serverStatus === 'running') {
-        elements.statusDot.classList.add('online');
-    } else if (serverStatus === 'stopped') {
-        elements.statusDot.classList.add('offline');
+    if (elements.statusDot) {
+        elements.statusDot.className = 'status-dot';
+        if (serverStatus === 'started' || serverStatus === 'running') {
+            elements.statusDot.classList.add('online');
+        } else if (serverStatus === 'stopped') {
+            elements.statusDot.classList.add('offline');
+        }
     }
     
     // Update version info
-    if (data.minecraft_version) {
+    if (data.minecraft_version && elements.version) {
         elements.version.textContent = `MC Version: ${data.minecraft_version}`;
     }
     
     // Update Geode version
-    if (data.geode_version) {
+    if (data.geode_version && elements.geodeVersion) {
         elements.geodeVersion.textContent = `Geode: ${data.geode_version}`;
     }
     
@@ -414,14 +419,14 @@ function updateServerInfo(data) {
                 }
             } else {
                 console.error('Invalid server start time:', serverStart);
-                elements.uptime.textContent = 'Uptime: Invalid date';
+                if (elements.uptime) elements.uptime.textContent = 'Uptime: Invalid date';
             }
         } catch (e) {
             console.error('Error parsing server start time:', e);
-            elements.uptime.textContent = 'Uptime: Parse error';
+            if (elements.uptime) elements.uptime.textContent = 'Uptime: Parse error';
         }
     } else {
-        elements.uptime.textContent = 'Uptime: --:--:--';
+        if (elements.uptime) elements.uptime.textContent = 'Uptime: --:--:--';
         // Clear the interval if the server is not running
         if (window.uptimeInterval) {
             console.log('Clearing uptime interval');
