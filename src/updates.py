@@ -69,7 +69,10 @@ def copy_tree(source: Path, target: Path) -> int:
     files = 0
     for item in source.iterdir():
         if item.is_symlink():
-            (target / item.name).symlink_to(os.readlink(item))
+            dest = target / item.name
+            if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+                dest.unlink()
+            dest.symlink_to(os.readlink(item))
             files += 1
         elif item.is_dir():
             if not is_mount(item):
@@ -310,7 +313,9 @@ class UpdateManager:
         return False
 
     def _snapshot(self):
-        if self.snapshot_dir.exists():
+        if self.snapshot_dir.is_symlink():
+            self.snapshot_dir.unlink()
+        elif self.snapshot_dir.exists():
             shutil.rmtree(self.snapshot_dir)
         self.snapshot_dir.mkdir(parents=True)
         logger.info(f'Snapshotting the server files to {self.snapshot_dir} for rollback...')
@@ -318,6 +323,8 @@ class UpdateManager:
         for name in self.runtime.rollback_files:
             source = self.runtime.server_dir / name
             start = time.monotonic()
+            if source.is_symlink():
+                continue
             if source.is_dir():
                 files = copy_tree(source, self.snapshot_dir / name)
             elif source.exists():
@@ -332,11 +339,15 @@ class UpdateManager:
             source = self.snapshot_dir / name
             target = self.runtime.server_dir / name
 
-            if target.is_dir():
+            if target.is_symlink():
+                target.unlink()
+            elif target.is_dir():
                 remove_tree(target)
             elif target.exists():
                 target.unlink()
 
+            if source.is_symlink():
+                continue
             if source.is_dir():
                 copy_tree(source, target)
             elif source.exists():
