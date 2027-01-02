@@ -296,6 +296,10 @@ async function createBackup() {
 
 // Restore a backup
 async function restoreBackup(fullPath) {
+    if (typeof fullPath !== 'string' || !fullPath.trim() || fullPath.includes('\0')) {
+        showToast('Invalid backup path', 'error');
+        return;
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
