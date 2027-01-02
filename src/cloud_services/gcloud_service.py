@@ -21,6 +21,13 @@ class GcloudService(CloudService):
         :param backup_path: The local path to the file to upload
         :param cloud_dest_path: The storage path to the file in the bucket
         """
+        if (
+            not isinstance(cloud_dest_path, str)
+            or not cloud_dest_path.strip()
+            or "\x00" in cloud_dest_path
+            or cloud_dest_path.rstrip().endswith("/")
+        ):
+            raise ValueError(f"Invalid cloud destination path: {cloud_dest_path!r}")
         if not Path(backup_path).is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
         storage_client = storage.Client()
