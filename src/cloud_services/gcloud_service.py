@@ -35,6 +35,12 @@ class GcloudService(CloudService):
             or cloud_dest_path.rstrip().endswith("/")
         ):
             raise ValueError(f"Invalid cloud destination path: {cloud_dest_path!r}")
+        if (
+            not isinstance(backup_path, (str, Path))
+            or not str(backup_path).strip()
+            or "\x00" in str(backup_path)
+        ):
+            raise ValueError(f"Invalid backup source path: {backup_path!r}")
         if not Path(backup_path).is_file():
             raise FileNotFoundError(f"Backup file not found: {backup_path}")
         storage_client = storage.Client()
