@@ -53,6 +53,8 @@ class GcloudService(CloudService):
 
         backups = []
         for blob in blobs:
+            if blob.name.endswith('/'):
+                continue
             backups.append(Backup(
                 name=blob.name.rsplit('/')[-1],
                 timestamp=blob.time_created,
