@@ -36,11 +36,9 @@ async def discord_message(request, geode: Geode, body: DiscordMessage):
     if (
         not isinstance(body.sender, str)
         or not body.sender.strip()
-        or '\n' in body.sender
-        or '\r' in body.sender
-        or '\x00' in body.sender
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in body.sender)
     ):
-        raise SanicException('Message sender must be a non-empty single-line string.', status_code=400)
+        raise SanicException('Message sender must be a non-empty single-line string without control characters.', status_code=400)
     await geode.relay_discord_message(body)
 
     return sanic.empty(status=201)
