@@ -44,7 +44,7 @@ async def webpage_placeholder(_):
     ]
 )
 async def get_map(request: Request, layer: str, zoomlevel: int, x: int, z: int):
-    if not isinstance(layer, str) or not layer.strip() or layer != layer.strip() or '/' in layer or '\\' in layer or '\x00' in layer or layer in ('.', '..'):
+    if not isinstance(layer, str) or not layer.strip() or layer != layer.strip() or '/' in layer or '\\' in layer or any(ord(c) < 32 or ord(c) == 127 for c in layer) or layer in ('.', '..'):
         return sanic.empty(404)
 
     regionx = math.floor(x // 10)
