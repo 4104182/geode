@@ -17,7 +17,7 @@ messages_blueprint = Blueprint('messages', '/messages')
 )
 @validate(json=Message)
 async def schedule_message(request, geode: Geode, body: Message):
-    if not isinstance(body.content, str) or not body.content.strip():
+    if not isinstance(body.content, str) or not body.content.strip() or '\x00' in body.content:
         raise SanicException('Message content must be a non-empty string.', status_code=400)
     await geode.schedule_message(body)
 
@@ -31,7 +31,7 @@ async def schedule_message(request, geode: Geode, body: Message):
 )
 @validate(json=DiscordMessage)
 async def discord_message(request, geode: Geode, body: DiscordMessage):
-    if not isinstance(body.content, str) or not body.content.strip():
+    if not isinstance(body.content, str) or not body.content.strip() or '\x00' in body.content:
         raise SanicException('Message content must be a non-empty string.', status_code=400)
     if (
         not isinstance(body.sender, str)
