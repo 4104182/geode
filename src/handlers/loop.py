@@ -82,6 +82,10 @@ class LoopHandler:
             if entry is not None and entry.task is current:
                 del self.__loops[name]
 
+        prev = self.__loops.get(name)
+        if prev is not None and prev.task is not None and not prev.task.done():
+            prev.task.cancel()
+
         self.__loops[name] = Loop(name, task_function)
 
         if self.running:
