@@ -123,6 +123,8 @@ class Geode:
             await self.updates.apply()
 
     async def initiate_save(self, save_type: Literal['backup', 'map_update']):
+        if save_type not in ('backup', 'map_update'):
+            raise ValueError(f'Invalid save_type: {save_type!r}')
         if self.server.status != 'started':
             raise Exception(f'Server cannot launch a {save_type}. Current state: {self.server.status}. Expected: started')
 
