@@ -31,14 +31,16 @@ async def schedule_message(request, geode: Geode, body: Message):
 )
 @validate(json=DiscordMessage)
 async def discord_message(request, geode: Geode, body: DiscordMessage):
-    if not isinstance(body.content, str) or not body.content.strip():
+    content = getattr(body, 'content', None)
+    if not isinstance(content, str) or not content.strip():
         raise SanicException('Message content must be a non-empty string.', status_code=400)
+    sender = getattr(body, 'sender', None)
     if (
-        not isinstance(body.sender, str)
-        or not body.sender.strip()
-        or '\n' in body.sender
-        or '\r' in body.sender
-        or '\x00' in body.sender
+        not isinstance(sender, str)
+        or not sender.strip()
+        or '\n' in sender
+        or '\r' in sender
+        or '\x00' in sender
     ):
         raise SanicException('Message sender must be a non-empty single-line string.', status_code=400)
     await geode.relay_discord_message(body)
