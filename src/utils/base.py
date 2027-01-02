@@ -1,5 +1,5 @@
 import pydantic
-from typing import Generic, Iterator, TypeVar, List, Optional, get_type_hints, Type
+from typing import ClassVar, Generic, Iterator, TypeVar, List, Optional, get_origin, get_type_hints, Type
 
 T = TypeVar('T', bound="BaseModel")
 
@@ -15,6 +15,7 @@ def optional_model(name: str, base: type[BaseModel]) -> type[BaseModel]:
     optional_fields = {
         k: (Optional[v], None)
         for k, v in annotations.items()
+        if k != 'model_config' and get_origin(v) is not ClassVar
     }
     return pydantic.create_model(name, **optional_fields, __base__=BaseModel)
 
