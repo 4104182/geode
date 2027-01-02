@@ -92,7 +92,7 @@ class GcloudService(CloudService):
         if (
             not isinstance(glob_filter, str)
             or not glob_filter.strip()
-            or "\x00" in glob_filter
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in glob_filter)
             or PurePosixPath(glob_filter).is_absolute()
             or PureWindowsPath(glob_filter).is_absolute()
             or PureWindowsPath(glob_filter).drive
