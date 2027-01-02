@@ -8,7 +8,7 @@ def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
     if not isinstance(relative_path, (str, Path)):
         raise ValueError("Invalid path")
     raw = str(relative_path)
-    if not raw or not raw.strip() or "\x00" in raw:
+    if not raw or not raw.strip() or any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
         raise ValueError("Invalid path")
     if PurePosixPath(raw).is_absolute() or PureWindowsPath(raw).is_absolute() or PureWindowsPath(raw).drive:
         raise ValueError(f"Absolute path is not allowed: {raw}")
