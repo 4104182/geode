@@ -11,7 +11,11 @@ from ..models.backups import Backup, BackupsList
 os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", "../google-credentials.json")
 
 def _validate_bucket_name(bucket_name: str) -> str:
-    if not isinstance(bucket_name, str) or not bucket_name.strip() or "\x00" in bucket_name:
+    if (
+        not isinstance(bucket_name, str)
+        or not bucket_name.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in bucket_name)
+    ):
         raise ValueError(f"Invalid bucket name: {bucket_name!r}")
     return bucket_name.strip()
 
