@@ -4,7 +4,7 @@ from typing import Iterator
 from google.cloud import storage
 
 from .base import CloudService
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from ..models.backups import Backup, BackupsList
 
@@ -84,7 +84,16 @@ class GcloudService(CloudService):
         :param glob_filter: The glob filter to apply to the list of blobs
         """
         bucket_name = _validate_bucket_name(bucket_name)
-        if not isinstance(glob_filter, str) or not glob_filter.strip() or "\x00" in glob_filter:
+        if (
+            not isinstance(glob_filter, str)
+            or not glob_filter.strip()
+            or "\x00" in glob_filter
+            or PurePosixPath(glob_filter).is_absolute()
+            or PureWindowsPath(glob_filter).is_absolute()
+            or PureWindowsPath(glob_filter).drive
+            or ".." in PurePosixPath(glob_filter).parts
+            or ".." in PureWindowsPath(glob_filter).parts
+        ):
             raise ValueError(f"Invalid glob filter: {glob_filter!r}")
         storage_client = storage.Client()
         bucket = storage_client.get_bucket(bucket_name)
