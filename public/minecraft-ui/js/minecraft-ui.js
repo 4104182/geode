@@ -421,6 +421,8 @@ function updateServerInfo(data) {
             elements.uptime.textContent = 'Uptime: Parse error';
         }
     } else {
+        window.serverStartTimestamp = null;
+        window.serverStartTime = null;
         elements.uptime.textContent = 'Uptime: --:--:--';
         // Clear the interval if the server is not running
         if (window.uptimeInterval) {
