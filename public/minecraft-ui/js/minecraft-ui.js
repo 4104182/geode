@@ -741,6 +741,8 @@ function ansiToHtml(text) {
  * Converts a 256-color ANSI index to a hex color string.
  */
 function ansi256ToHex(n) {
+    if (!Number.isFinite(n)) return '#ffffff';
+    n = Math.max(0, Math.min(255, Math.trunc(n)));
     // Standard 16 colors
     const base16 = [
         '#000000','#800000','#008000','#808000','#000080','#800080','#008080','#c0c0c0',
