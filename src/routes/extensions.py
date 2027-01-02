@@ -1,5 +1,6 @@
 import sanic
 from sanic import Blueprint
+from sanic.exceptions import SanicException
 from sanic_ext import openapi
 from sanic_ext.extensions.openapi.definitions import Response
 
@@ -19,6 +20,8 @@ extensions_blueprint = Blueprint('extensions', '/extensions')
 )
 async def list_extensions(request, geode: Geode):
     extensions = await geode.server.extensions.describe()
+    if not isinstance(extensions, dict):
+        raise SanicException('Invalid extensions payload.', status_code=500)
 
     problems = None
     if geode.server.running and geode.server.startup_log_complete():
