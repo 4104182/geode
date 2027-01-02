@@ -124,7 +124,14 @@ class ServerSettings(BaseModel):
     @field_validator('extensions')
     @classmethod
     def unique_names(cls, value: list[ExtensionSettings]) -> list[ExtensionSettings]:
-        names = [extension.name for extension in value]
+        if not isinstance(value, list):
+            raise ValueError(f'Extensions must be a list, got {type(value).__name__}')
+        names = []
+        for extension in value:
+            name = getattr(extension, 'name', None)
+            if not isinstance(name, str):
+                raise ValueError(f'Invalid extension entry: {extension!r}')
+            names.append(name)
         duplicates = {name for name in names if names.count(name) > 1}
         if duplicates:
             raise ValueError(f'Extension names must be unique: {", ".join(sorted(duplicates))}')
