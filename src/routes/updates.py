@@ -47,6 +47,8 @@ async def apply_update(request, geode: Geode):
         global _active_update_task
         if _active_update_task is done_task:
             _active_update_task = None
+        if not done_task.cancelled():
+            done_task.exception()
 
     task.add_done_callback(_clear_task)
 
