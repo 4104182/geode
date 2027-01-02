@@ -62,11 +62,13 @@ class LocalService(CloudService):
         for i in list(backup_path.glob(glob_filter)):
             if i.is_symlink() or not i.is_file():
                 continue
-            if not i.resolve().is_relative_to(backup_root):
+            resolved = i.resolve()
+            if not resolved.is_relative_to(backup_root):
                 continue
+            rel_parts = resolved.relative_to(backup_root).parts
             backups.append(Backup(
                 name=i.name,
-                type=i.parent.name if i.parent != backup_path else 'unknown',
+                type=rel_parts[0] if len(rel_parts) > 1 else 'unknown',
                 full_path=str(i),
                 timestamp=datetime.fromtimestamp(os.path.getctime(i)),
                 size_bytes=os.path.getsize(i),
