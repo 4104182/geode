@@ -60,6 +60,7 @@ let backupInterval = null;
 
 // Initialize the application
 function init() {
+    cleanupResources();
     // Add event listeners
     setupEventListeners();
     
@@ -89,6 +90,7 @@ function init() {
         fetchBackups();
     }, BACKUP_REFRESH_INTERVAL);
 
+    window.removeEventListener('beforeunload', cleanupResources);
     window.addEventListener('beforeunload', cleanupResources);
 }
 
