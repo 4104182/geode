@@ -5,6 +5,8 @@ import zipfile
 
 def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
     """Resolve `relative_path` under `base_dir` and reject absolute paths or traversal outside it."""
+    if not isinstance(relative_path, (str, Path)):
+        raise ValueError("Invalid path")
     raw = str(relative_path)
     if not raw or not raw.strip() or "\x00" in raw:
         raise ValueError("Invalid path")
