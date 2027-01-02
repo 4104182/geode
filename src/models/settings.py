@@ -37,6 +37,9 @@ class GithubSource(BaseModel):
     def check_repo(cls, value: str) -> str:
         if not re.fullmatch(r'[\w.-]+/[\w.-]+', value):
             raise ValueError(f'github must be owner/repo, not {value!r}')
+        owner, repo = value.split('/', 1)
+        if owner in {'.', '..'} or repo in {'.', '..'}:
+            raise ValueError(f'github must be owner/repo, not {value!r}')
         return value
 
 
