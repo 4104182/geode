@@ -241,6 +241,7 @@ async function sendControlCommand(action) {
 
 // Send a Minecraft command to the server
 async function sendCommand() {
+    if (!elements || !elements.commandInput || typeof elements.commandInput.value !== 'string') return;
     const command = elements.commandInput.value.trim();
     if (!command) return;
     
@@ -260,7 +261,7 @@ async function sendCommand() {
         await response.text();
         
         showToast(`Command sent: ${command}`, 'success');
-        elements.commandInput.value = ''; // Clear input field
+        if (elements && elements.commandInput) elements.commandInput.value = ''; // Clear input field
     } catch (error) {
         showToast('Error sending command', 'error');
         console.error('Error sending command:', error);
