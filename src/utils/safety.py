@@ -3,8 +3,14 @@ import stat
 import zipfile
 
 
-def resolve_within(base_dir: Path, relative_path: str | Path) -> Path:
+def resolve_within(base_dir: str | Path, relative_path: str | Path) -> Path:
     """Resolve `relative_path` under `base_dir` and reject absolute paths or traversal outside it."""
+    if not isinstance(base_dir, (str, Path)):
+        raise ValueError("Invalid base directory")
+    base_raw = str(base_dir)
+    if not base_raw or not base_raw.strip() or "\x00" in base_raw:
+        raise ValueError("Invalid base directory")
+    base_dir = Path(base_raw)
     if not isinstance(relative_path, (str, Path)):
         raise ValueError("Invalid path")
     raw = str(relative_path)
