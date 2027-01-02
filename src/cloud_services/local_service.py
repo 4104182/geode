@@ -1,5 +1,6 @@
 import os.path
 import shutil
+import stat
 from datetime import datetime
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -61,12 +62,12 @@ class LocalService(CloudService):
 
         for i in list(backup_path.glob(glob_filter)):
             try:
-                if i.is_symlink() or not i.is_file():
+                st = os.stat(i, follow_symlinks=False)
+                if not stat.S_ISREG(st.st_mode):
                     continue
                 resolved = i.resolve()
                 if not resolved.is_relative_to(backup_root):
                     continue
-                st = os.stat(i)
             except FileNotFoundError:
                 continue
             rel_parts = resolved.relative_to(backup_root).parts
