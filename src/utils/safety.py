@@ -37,6 +37,15 @@ def safe_extract_zip(zip_file: zipfile.ZipFile, dest_dir: Path) -> None:
         target = resolve_within(dest_resolved, info.filename)
         if target == dest_resolved:
             continue
+        raw_target = dest_resolved / info.filename
+        probe = raw_target
+        while probe != dest_resolved:
+            if probe.is_symlink():
+                raise ValueError(f"Symlink target is not allowed during extraction: {info.filename}")
+            parent = probe.parent
+            if parent == probe:
+                break
+            probe = parent
         to_extract.append(info)
 
     dest_resolved.mkdir(parents=True, exist_ok=True)
