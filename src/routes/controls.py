@@ -104,7 +104,13 @@ async def log_tail(request: Request, geode: Geode):
                 start_offset = max(0, file_size - LOG_INITIAL_MAX_BYTES)
                 file.seek(start_offset)
                 raw = file.read(LOG_INITIAL_MAX_BYTES)
-                last_size = file.tell()
+                if raw and not raw.endswith(b'\n'):
+                    last_nl = raw.rfind(b'\n')
+                    if last_nl != -1:
+                        raw = raw[:last_nl + 1]
+                    elif file_size < LOG_INITIAL_MAX_BYTES:
+                        raw = b''
+                last_size = start_offset + len(raw)
             content = raw.decode('utf-8', errors='replace')
             if content:
                 for line in content.splitlines():
@@ -127,7 +133,13 @@ async def log_tail(request: Request, geode: Geode):
                     if current_size > last_size:
                         file.seek(last_size)
                         raw = file.read(LOG_CHUNK_MAX_BYTES)
-                        last_size = file.tell()
+                        if raw and not raw.endswith(b'\n'):
+                            last_nl = raw.rfind(b'\n')
+                            if last_nl != -1:
+                                raw = raw[:last_nl + 1]
+                            elif len(raw) < LOG_CHUNK_MAX_BYTES:
+                                raw = b''
+                        last_size += len(raw)
                 if raw:
                     new_content = raw.decode('utf-8', errors='replace')
                     if new_content:
