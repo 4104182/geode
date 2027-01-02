@@ -28,7 +28,7 @@ def default_parsers() -> list[EventParser]:
         # timestamp ("12:00") would otherwise look like the save query file list.
         EventParser('backup.hold', re.compile(r'Saving', re.IGNORECASE), statuses=SAVING),
         EventParser('backup.hold.error', re.compile(r'The command is already running', re.IGNORECASE), statuses=SAVING),
-        EventParser('backup.query', re.compile(r'(?:^|,\s*)([^:]+):(\d+)(?=\s*(?:,|$))', re.IGNORECASE), 'findall', 'ignore', statuses=SAVING),
+        EventParser('backup.query', re.compile(r'(?:^|,\s*)([^:,]+):(\d+)(?=\s*(?:,|$))', re.IGNORECASE), 'findall', 'ignore', statuses=SAVING),
         EventParser('backup.error', re.compile(r'A previous save has not been completed', re.IGNORECASE), statuses=SAVING),
         EventParser('backup.resume', re.compile(r'Changes to the world are resumed', re.IGNORECASE), statuses=SAVING),
     ]
