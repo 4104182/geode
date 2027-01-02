@@ -232,7 +232,10 @@ async function sendControlCommand(action) {
         // Refresh server info after a short delay
         setTimeout(fetchServerInfo, 1000);
     } catch (error) {
-        showToast(`Error: ${error.message}`, 'error');
+        const message = (error && typeof error.message === 'string' && error.message)
+            ? error.message
+            : (error != null ? String(error) : 'Unknown error');
+        showToast(`Error: ${message}`, 'error');
         console.error(`Error sending ${action} command:`, error);
     } finally {
         clearTimeout(timer);
