@@ -50,6 +50,8 @@ class LocalService(CloudService):
         :param cloud_backup_name: The storage path to the file in the bucket
         """
         src_path = _resolve_backup_path(cloud_backup_name)
+        if not src_path.is_file():
+            raise FileNotFoundError(f"Backup file not found: {cloud_backup_name}")
         dest_path = Path(local_dest_path)
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src_path, dest_path)
