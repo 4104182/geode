@@ -86,7 +86,7 @@ logging.config.dictConfig({
 })
 
 
-handler: geode.Geode
+handler: geode.Geode | None = None
 
 
 @app.before_server_start
@@ -99,8 +99,10 @@ async def init_handler(application: Sanic):
 
 @app.before_server_stop
 async def stop_handler(application: Sanic):
-    handler.server.emit('preemption')
     application.ctx.preemption = True
+    if handler is None:
+        return
+    handler.server.emit('preemption')
     while handler.server.status != 'stopped':
         await asyncio.sleep(1)
 
